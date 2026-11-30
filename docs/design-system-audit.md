@@ -1,6 +1,61 @@
 # Teacher Platform: design system audit and proposal
 
-Version 2, 2026-11-30. This replaces the first draft from earlier the same day. Changes from v1 are listed in section 7.
+Version 3, 2026-11-30.
+
+## 0. Update (v3): AI TEST is the source of truth
+
+You confirmed that **DS2 – Mathspace – AI TEST** (`ARMOADmr8wpetH4j167lbj`) is the iteration you are migrating to. Its colours, typography and other tokens are the latest. Sections 1 to 3 below describe DS2 2025; where AI TEST differs, this section wins.
+
+AI TEST variables (read 2026-11-30, 802 in total):
+
+| Collection | Vars | Modes | vs DS2 |
+| --- | --- | --- | --- |
+| Colours 03 – Reference | 321 | – | same |
+| Colours 02 – System | 263 | Light, Dark | +49 |
+| Shape | 25 | – | same |
+| Typography | 72 | Desktop, Mobile | same |
+| Component shape | 72 | Default, Small, Large, Tiny | same |
+| Math Typography | 13 | Default, Small | same |
+| **Foundations** | 21 | Value | new |
+| **Layout** | 15 | Mobile, Tablet, Desktop, Wide | new |
+
+The 49 new System colours add:
+- `Feedback/{Success,Warning,Error,Info}` with Container and On roles.
+- `System/Focus/Focus Ring`, with Destructive, Warning, Success and Inform variants.
+- `System/Surface/Surface Inverse`, `System/Scrim`.
+- `Text/Text-Dark`, `Text-Subtle`, `Text-Disabled`.
+- `Lvl 1–4` roles on Primary and Neutral.
+
+**Foundations** holds border widths, focus ring width and offset, opacity (disabled, hover, pressed, dragged, muted), and motion durations and easings.
+
+**Layout** holds breakpoints, grid columns, margin and gutter, content max widths, navigation rail and top bar, side panel, and workbook chrome.
+
+Effect styles have grown to 35. Pages have been reorganised into Foundations, Brand and assets, Shared components, Teacher, Student and Utilities.
+
+**Consequence:** the Brand Visualiser export in `_Assets/Colours` is DS2 from 2026-10-20 and is now out of date. The token package must be fed from an AI TEST export.
+
+**Component naming in AI TEST.** Much of section 3 is already fixed:
+- Sets have descriptions.
+- `State` is the single state property name.
+- `Varient` → `Variant`, `Outline Varient` → `Outline Variant`.
+- Chips now cover 20 colours.
+
+Still open:
+
+| Issue | Where |
+| --- | --- |
+| Placeholder value | Button and Button-Split-left: `Emphasis=Low-iconMUST` |
+| Light/Dark as a variant | Button, Button-Display, Button Icon, Button dual, Inline link and Split halves all have `Mode=Light/Dark`. This doubles each set (109 variants), while System variables already carry Light/Dark modes. |
+| `Disabled` in three places | Disabled is still a value of Emphasis, Variant and State on Button |
+| Same value, different names | `Inform` (buttons) vs `Information` (Inline link) vs `Info` (Feedback tokens) |
+| Unclear Chip values | Chip `Emphasis` has a value called `Variant`, and `Variant` mixes tone names with `Purple - Primary`, `Neutral-Invert` and `Blanka` |
+| Code-facing naming | For code, `Variant` reads better as `Tone`, since it holds colour intent. Worth deciding once, for every set. |
+
+The next-steps list in section 5 is unchanged, except that step 2 means "export AI TEST", not DS2.
+
+---
+
+Version 2 below (same day), kept for context. Changes from v1 are listed in section 7.
 
 Scope:
 - `teacherplatform`: React 19 + Vite prototype.
