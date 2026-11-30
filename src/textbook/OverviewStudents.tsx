@@ -1,6 +1,5 @@
 import {useState} from 'react';
-import {OrganiseStudents} from '../test-controls/PrototypeNavigation';
-import {DisplayAvatar,DisplayName} from '../test-controls/TableDisplay';
+import {StudentSelectionBar,StudentTableHeading,StudentTableIdentity} from './StudentTableControls';
 import type {DashboardClass} from '../dashboard/model';
 import {useEvidenceOptions} from './distribution-options';
 import {AverageMastery} from './EvidenceUI';
@@ -34,10 +33,11 @@ export function StudentJourney({topics,number,onTopic,average=false,attention}:{
  </div>;
 }
 
-export function OverviewStudents({item,topics,roster,number,onTopic,onStudent,support,supportOnly}:{support:ReadonlyMap<string,SupportFlag[]>;supportOnly:boolean;item:DashboardClass;topics:TopicPlan[];roster:Learner[];number:(name:string,index:number)=>number;onTopic:(topic:string)=>void;onStudent:(id:string,topic?:string,subtopic?:string)=>void}){
+export function OverviewStudents({item,topics,roster,number,onTopic,onStudent,support,supportOnly,onAssign}:{onAssign:(students:Learner[])=>void;support:ReadonlyMap<string,SupportFlag[]>;supportOnly:boolean;item:DashboardClass;topics:TopicPlan[];roster:Learner[];number:(name:string,index:number)=>number;onTopic:(topic:string)=>void;onStudent:(id:string,topic?:string,subtopic?:string)=>void}){
  const {scenario}=useEvidenceOptions();
  const rows=textbookLearning(item,topics,roster,scenario);
  const [sort,setSort]=useState('first-asc');
+ const [selected,setSelected]=useState<string[]>([]);
  const last=sort.startsWith('last'),ascending=sort.endsWith('asc');
  const orderName=(name:string)=>last?name.trim().split(/\s+/).at(-1)??name:name;
  const visible=rows.filter(row=>!supportOnly||support.has(row.learner.id)).sort((a,b)=>{
@@ -52,12 +52,14 @@ export function OverviewStudents({item,topics,roster,number,onTopic,onStudent,su
   name:topic.name,total:topic.subtopics.length,
   completed:rows.reduce((sum,row)=>sum+row.progress[index].completed,0)/rows.length,
  }));
+ const visibleStudents=visible.map(row=>row.learner);
  return <>
+  <StudentSelectionBar selected={selected} visible={visibleStudents} roster={roster} onClear={()=>setSelected([])} onAssign={onAssign}/>
   <div className="tp-table-wrap">
-   <table className="tp-table tp-overview-students">
+   <table className="tp-table tp-student-table tp-overview-students">
     <colgroup><col className="tp-overview-student-col"/><col className="tp-overview-student-mastery-col"/><col className="tp-overview-student-count-col"/><col className="tp-overview-student-count-col"/><col/></colgroup>
     <thead><tr>
-     <th aria-sort={ascending?'ascending':'descending'}><div className="rp-name-sort">Student <OrganiseStudents value={sort} onChange={setSort}/></div></th>
+     <th aria-sort={ascending?'ascending':'descending'}><StudentTableHeading visible={visibleStudents} total={roster.length} selected={selected} onSelection={setSelected} sort={sort} onSort={setSort}/></th>
      <th>Avg. mastery</th>
      <th>Subtopics <Help label="About subtopics completed">Subtopics at Familiar or above.</Help></th>
      <th>Skills <Help label="About skills collected">Textbook skills at Proficient or Mastered.</Help></th>
@@ -78,8 +80,9 @@ export function OverviewStudents({item,topics,roster,number,onTopic,onStudent,su
        if(previous)previous.push(flag);
        else attention.set(flag.topic,[flag]);
       }
-      return <tr key={row.learner.id}>
-       <th scope="row"><button className="tp-overview-student-link" onClick={()=>onStudent(row.learner.id)}><DisplayAvatar name={row.learner.name}/><DisplayName name={row.learner.name}/></button></th>
+      return <tr key={row.learner.id} className={selected.includes(row.learner.id)?'selected':undefined}>
+       <th scope="row"><StudentTableIdentity student={row.learner} selected={selected} onSelection={setSelected}
+        onOpen={()=>onStudent(row.learner.id)}/></th>
        <td><AverageMastery values={[row.average]} individual compact/></td>
        <td>{row.completed} of {totalSubtopics}</td><td>{row.collected} of {totalSkills}</td>
        <td><StudentJourney topics={row.progress} number={number} attention={attention} onTopic={(name,subtopic)=>onStudent(row.learner.id,name,subtopic)}/></td>

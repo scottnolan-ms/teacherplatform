@@ -3,11 +3,10 @@ import {useSearchParams} from 'react-router-dom';
 import type {DashboardClass,DemoTask} from '../dashboard/model';
 import {loadDashboard,saveDashboard,topics as bookTopics} from '../dashboard/model';
 import {loadData} from '../data/storage';
-import {DEMO_DATE,averageLevel,averageLevelsByStudent,pageRanges,paceStatus,readiness,refreshFeaturedJourney,seedPlan,snapshot,subtopicSkills,taskTopic} from './model';
+import {DEMO_DATE,averageLevel,averageLevelsByStudent,pageRanges,readiness,refreshFeaturedJourney,seedPlan,snapshot,subtopicSkills,taskTopic} from './model';
 import ClassTaskList from '../dashboard/ClassTaskList';
 import {SkillsMatrix} from '../test-controls/SkillsMatrix';
 import {MultiFilter} from '../test-controls/ReportFilters';
-import {OrganiseStudents} from '../test-controls/PrototypeNavigation';
 import {DisplayPanel,TableDisplayProvider} from '../test-controls/TableDisplay';
 import {SkillsAttentionDetails} from '../components/TaskDetail/ReadinessDetails';
 import type {Learner,Plan,TopicPlan} from './model';
@@ -23,10 +22,15 @@ import type {ContextAction} from './TopicTools';
 import {prerequisiteValues,subtopicValues,topicSkillRows} from './learning-data';
 import {TeachingPreview} from './FollowUp';
 import {Overview} from './Overview';
+import type {SequenceMasteryOption} from './Overview';
+import {SubtopicMastery} from './SubtopicMastery';
+import {StudentSelectionBar} from './StudentTableControls';
 import {ProgressKey} from './EvidenceUI';
+import type {MasteryAttentionStyle} from './EvidenceUI';
 import {TopicTaskReport} from './TopicTaskReport';
 import ScopeSequenceSheet from './ScopeSequence';
 import TopicSheet from './TopicSheet';
+import {topicNavigationEntries} from './topic-navigation';
 import {TopicHeader} from './TopicHeader';
 import {ReadinessChip,ReadinessPanel,readinessStates,readinessFilterAppearance} from './ReadinessPanel';
 import {TaskBuilder,TextbookAssignments} from './TaskBuilder';
@@ -40,12 +44,16 @@ function readSaved<T>(key:string,fallback:T):T {
  }
 }
 
-const topicTabIcons={
- Subtopics:'dashboard/lesson',
- Students:'report-controls/students',
- Skills:'report-header/skills',
- Tasks:'dashboard/task-empty',
+const topicTabs={
+ 'Subtopic mastery':{label:'Student mastery',icon:'report-controls/students'},
+ Students:{label:'Student proficiency',icon:'report-header/skills'},
+ Subtopics:{label:'Subtopic mastery',icon:'textbook-mastery/subtopic-flag'},
+ Skills:{label:'Topic skills',icon:'textbook-mastery/topic-mastered'},
+ Tasks:{label:'Tasks',icon:'dashboard/task-empty'},
 } as const;
+type TopicTab=keyof typeof topicTabs;
+const classTopicTabs:TopicTab[]=['Subtopic mastery','Students','Subtopics','Skills','Tasks'];
+const individualTopicTabs:TopicTab[]=['Subtopics','Skills','Tasks'];
 
 const subtopicFilterIcon='/assets/textbook-mastery/subtopic-flag.svg';
 const topicStudentColumns=['topicProficiency','topicProficient','topicReadiness'];
@@ -61,6 +69,8 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
  const [orderUI,setOrderUI]=useState<'toggle'|'title'|'menu'>(()=>{const v=params.get('order');return v==='title'||v==='toggle'?v:'menu'});
  const [layout,setLayout]=useState<DistributionLayout>('symbols'),[scenario,setScenario]=useState<EvidenceScenario>('current');
  const [pacingLayout,setPacingLayout]=useState<'inline'|'stacked'>(()=>params.get('pacing')==='stacked'?'stacked':'inline');
+ const sequenceMastery:SequenceMasteryOption=params.get('sequenceMastery')==='01'?'01':params.get('sequenceMastery')==='02'?'02':'03';
+ const attentionStyle:MasteryAttentionStyle=params.get('overviewAttention')==='solid'?'solid':'badge';
  const [masteryColours,setMasteryColours]=useState(()=>masteryPalette(params.get('mastery')));
  const [hideCounts,setHideCounts]=useState(()=>params.get('segmentCounts')==='hidden');
  const [subtleExpanded,setSubtleExpanded]=useState(()=>params.get('expandedMastery')==='neutral');
@@ -102,7 +112,13 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
   requestAnimationFrame(()=>reportTrigger.current?.focus({preventScroll:true}));
  };
  const [expandedSubtopic,setExpandedSubtopic]=useState<string[]>(()=>{const i=params.get('subtopic'),t=plan.topics.find(t=>t.name===params.get('topic')),s=i&&t?t.subtopics[Number(i)]:undefined;return s?[s]:[]});
- const [view,setView]=useState('Subtopics'),[query,setQuery]=useState('');
+ const defaultTopicView=studentId?'Subtopics':'Subtopic mastery';
+ const [topicView,setTopicView]=useState<{topic:string|null;tab:TopicTab}>();
+ const view=topicView&&topicView.topic===params.get('topic')?topicView.tab:params.has('subtopic')?'Subtopics':defaultTopicView;
+ const setView=(tab:TopicTab)=>setTopicView({topic:params.get('topic'),tab});
+ const [query,setQuery]=useState('');
+ const [studentSelection,setStudentSelection]=useState<{topic:string;ids:string[]}>();
+ const [masterySort,setMasterySort]=useState('first-asc');
  const [readinessFilter,setReadinessFilter]=useState<string[]>([]),[subtopicFilter,setSubtopicFilter]=useState<string[]>([]);
  const [studentFollowup,setStudentFollowup]=useState<{label:string;ids:string[]}|null>(null);
  const [showSkillGaps,setShowSkillGaps]=useState(false);
@@ -121,6 +137,8 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
  // Topic focus is the full page for the current topic; any topic opened from the Overview is a sheet over it.
  const inSheet=!!topic&&topicParam!=='focus',page=inSheet?undefined:topic;
  const detail=topic;
+ const selectedStudents=studentSelection&&studentSelection.topic===topic?.name?studentSelection.ids:[];
+ const selectStudents=(ids:string[])=>{if(topic)setStudentSelection({topic:topic.name,ids})};
  const values=(t:TopicPlan,index:number,people=roster)=>subtopicValues(item,t,index,people,scenario);
  const prerequisites=(t:TopicPlan,s:Learner)=>prerequisiteValues(item,t,s,scenario);
  const struggling=(t:TopicPlan)=>roster.filter(s=>prerequisites(t,s).some(v=>v>0&&v<3));
@@ -140,7 +158,21 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
  const checkInAssigned=(name:string)=>assignments.some(task=>task.topic===name&&isCheckIn(task.kind))
   ||item.tasks.some(task=>isCheckIn(task.type)&&taskTopic(task.title,plan.topics)===name);
  const taskCount=(name:string)=>assignedFor(name).length+tasksFor(name).length;
- const goTopic=(name?:string)=>{const next=new URLSearchParams(params);if(name)next.set('topic',name);else next.delete('topic');next.delete('subtopic');setParams(next);if(name!==topicParam)setView('Subtopics');clearStudentFilters();setQuery('');setExpandedSubtopic([]);setShowSkillGaps(false)};
+ const goTopic=(name?:string,subtopic?:string)=>{
+  const next=new URLSearchParams(params);
+  if(name)next.set('topic',name);else next.delete('topic');
+  next.delete('subtopic');
+  next.delete('masterySubtopic');
+  if(subtopic){
+   const subtopicIndex=plan.topics.find(t=>t.name===name)?.subtopics.indexOf(subtopic)??-1;
+   if(selected&&subtopicIndex>=0)next.set('subtopic',String(subtopicIndex));
+   if(!selected)next.set('masterySubtopic',subtopic);
+  }
+  setParams(next);
+  if(name!==topicParam||subtopic)setTopicView(undefined);
+  if(name!==topicParam)setStudentSelection(undefined);
+  clearStudentFilters();setQuery('');setExpandedSubtopic(selected&&subtopic?[subtopic]:[]);setShowSkillGaps(false);
+ };
  const persistPlan=(next:Plan)=>{setPlan(next);try{localStorage.setItem(storageKey,JSON.stringify(next));const c=loadDashboard();saveDashboard(c.map(c=>c.id===item.id?{...c,focus:next.focus?{topic:next.focus,start:next.topics.find(t=>t.name===next.focus)?.start,end:next.topics.find(t=>t.name===next.focus)?.end??'',done:next.topics.find(t=>t.name===next.focus)?.introduced??0,total:next.topics.find(t=>t.name===next.focus)?.subtopics.length??0,pace:c.focus?.pace??'On track'}:null}:c))}catch{setNotice('Changes are available for this session. Browser storage is unavailable.')}};
  const setFocus=(t:TopicPlan)=>{persistPlan({...plan,focus:t.name,topics:plan.topics.map(p=>p.name===t.name&&p.state==='Planned'?{...p,state:'Teaching'}:p)});setNotice(`${t.name} is now the class topic focus.`)};
  const showTopicTab=(tab:'Students'|'Tasks')=>{
@@ -302,7 +334,10 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
  const bookName=item.textbook?.name??`Australian Curriculum Year ${item.year}`,bookParts=bookName.match(/^(.*?)\s*((?:Year|Grade) \d+)\s*(.*)$/);
  const book=bookParts?{curriculum:bookParts[1]||'Textbook',grade:bookParts[2],edition:bookParts[3]||(item.textbook?'':'v9 2nd Edition')}:{curriculum:'Textbook',grade:bookName,edition:''};
  // The sheet's topic list mirrors the Overview: same order, with pacing and learning so a teacher can jump by need.
- const entries=inSheet?(shownOrder==='sequence'?plan.topics:[...plan.topics].sort((a,b)=>chapter(a)-chapter(b))).map(t=>{const p=paceStatus(t);return {name:t.name,label:hasSequence?String(plan.topics.indexOf(t)+1).padStart(2,'0'):'',number:chapter(t),pages:pages.get(t.name),introduced:t.introduced,total:t.subtopics.length,pace:p.status==='Behind'?`Behind by ${-p.delta}`:p.status==='Ahead'?`Ahead by ${p.delta}`:p.status,paceClass:`tp-pace-${p.status.toLowerCase().replace(' ','-')}`,average:averageLevel(averageLevelsByStudent(t.subtopics.map((_,j)=>values(t,j)),roster.length)),focus:t.name===plan.focus}}):[];
+ const entries=inSheet?topicNavigationEntries(
+  shownOrder==='sequence'?plan.topics:[...plan.topics].sort((a,b)=>chapter(a)-chapter(b)),
+  shownOrder,pages,t=>averageLevel(averageLevelsByStudent(t.subtopics.map((_,index)=>values(t,index)),roster.length)),plan.focus,
+ ):[];
  const topicHeader=topic&&<TopicHeader key={topicParam} topic={topic} sheet={inSheet} seq={hasSequence?plan.topics.indexOf(topic)+1:undefined} number={chapter(topic)} pages={pages.get(topic.name)} focused={topic.name===plan.focus} summaryRef={summaryRef} actions={<>
   {!studentId&&<button onClick={()=>setEditPlan(true)}>Edit plan</button>}
   {inSheet&&topic.name===plan.focus&&<button className="tp-outline" onClick={()=>goTopic('focus')}>Go to Topic focus →</button>}
@@ -334,19 +369,26 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
     onView:hasVisibleCheckIn?()=>showTopicTab('Tasks'):undefined,
    }}/>;
  })();
+ const topicMasteryRows=detail?.subtopics.map((_,index)=>values(detail,index))??[];
  const summary=detail&&<TopicSummary summaryRef={summaryRef} studentIds={roster.map(s=>s.id)} topic={detail}
-  rows={detail.subtopics.map((_,i)=>values(detail,i))} skills={topicSkills}
+  rows={topicMasteryRows} skills={topicSkills}
   recommendations={recommendations(detail)} individual={!!selected} readinessPanel={readinessPanel}/>;
- const tabs: (keyof typeof topicTabIcons)[]=selected?['Subtopics','Skills','Tasks']:['Subtopics','Students','Skills','Tasks'];
- const legend=<ProgressKey scope={view==='Subtopics'?'both':'skill'}/>;
+ const tabs=selected?individualTopicTabs:classTopicTabs;
+ const legend=<ProgressKey scope={view==='Subtopic mastery'?'mastery':view==='Subtopics'?'both':'skill'}/>;
  const body=topic&&<>
    <div className="tp-overview-toolbar tp-topic-toolbar">
    <div ref={topicTabsRef} className="tc-report-tabs tp-detail-nav" role="tablist" aria-label="Topic progress">{tabs.map((v,i)=><button role="tab" className={view===v?'active':undefined} tabIndex={view===v?0:-1} onKeyDown={e=>{
     const n=e.key==='ArrowRight'?(i+1)%tabs.length:e.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:e.key==='Home'?0:e.key==='End'?tabs.length-1:-1;
     if(n>=0){e.preventDefault();setView(tabs[n]);e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=tab]')[n]?.focus()}
-   }} aria-selected={view===v} key={v} onClick={()=>setView(v)}><i className="tc-report-tab-icon" aria-hidden="true" style={{maskImage:`url(/assets/${topicTabIcons[v]}.svg)`}}/>{v}{v==='Students'?` (${roster.length})`:v==='Tasks'?` (${topicTasks.length+topicAssignments.length})`:''}</button>)}</div>
+   }} aria-selected={view===v} key={v} onClick={()=>setView(v)}><i className="tc-report-tab-icon" aria-hidden="true" style={{maskImage:`url(/assets/${topicTabs[v].icon}.svg)`}}/>{topicTabs[v].label}{v==='Students'?` (${roster.length})`:v==='Tasks'?` (${topicTasks.length+topicAssignments.length})`:''}</button>)}</div>
     <div className="tp-overview-tools">{view==='Students'&&!selected&&<DisplayPanel columns={topicStudentColumns} textbook/>}{legend}<button className="tp-primary tp-assign-button" onClick={()=>build(topic)}><span aria-hidden="true">+</span> Assign</button></div>
    </div>
+   {view==='Subtopic mastery'&&!selected&&<SubtopicMastery key={JSON.stringify([topic.name,params.get('masterySubtopic')])}
+    topic={topic} chapter={chapter(topic)} roster={roster} rows={topicMasteryRows}
+    initialSubtopic={topic.subtopics.find(name=>name===params.get('masterySubtopic'))}
+    onStudent={(id,subtopic)=>openStudent(id,roster,topic.name,subtopic)}
+    selectedStudents={selectedStudents} onSelection={selectStudents} sort={masterySort} onSort={setMasterySort}
+    onAssign={students=>build(topic,'Topic practice',students)}/>}
    {view==='Subtopics'&&<TopicTable topic={topic} pages={pages.get(topic.name)} values={i=>values(topic,i)} skills={topicSkills} expanded={expandedSubtopic} onExpand={setExpandedSubtopic} onAction={contextAction} individual={!!selected}/>}
    {view==='Skills'&&<SkillsTable skills={topicSkills} introduced={topic.subtopics.slice(0,topic.introduced)} onAction={contextAction} individual={!!selected}/>}
    {view==='Tasks'&&<div className="tp-topic-tasks">
@@ -373,11 +415,13 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
       {studentFollowup&&<button className="tp-outline tp-clear-followup" onClick={()=>setStudentFollowup(null)} aria-label={`Clear ${studentFollowup.label.toLowerCase()} filter`}>{studentFollowup.label} <span aria-hidden="true">×</span></button>}
       <input type="search" className="tc-search" aria-label="Search students" placeholder="Search students" value={query} onChange={e=>setQuery(e.target.value)}/>
      </div>
-     <SkillsMatrix rows={gridRows} skills={gridSkills} total={roster.length} current={growthOn} countLabel="Proficient" readinessLabel="Readiness" averageLabel="Avg. proficiency" codeHeadings hideKey excludeMissing headingSort={headingSort} displayColumns={topicStudentColumns}
-      studentHeading={<OrganiseStudents value={['name','last'].includes(activeSort.key)?`${activeSort.key==='last'?'last':'first'}-${activeSort.direction==='ascending'?'asc':'desc'}`:''} onChange={value=>{
+     <StudentSelectionBar selected={selectedStudents} visible={gridRows} roster={roster}
+      onClear={()=>selectStudents([])} onAssign={students=>build(topic,'Topic practice',students)}/>
+     <SkillsMatrix selected={selectedStudents} onSelection={selectStudents} rows={gridRows} skills={gridSkills} total={roster.length} current={growthOn} countLabel="Proficient" readinessLabel="Readiness" averageLabel="Avg. proficiency" codeHeadings hideKey excludeMissing headingSort={headingSort} displayColumns={topicStudentColumns}
+      studentHeading={{value:['name','last'].includes(activeSort.key)?`${activeSort.key==='last'?'last':'first'}-${activeSort.direction==='ascending'?'asc':'desc'}`:'', onChange:value=>{
        const [part,direction]=value.split('-');
        setSort({key:part==='last'?'last':'name',direction:direction==='asc'?'ascending':'descending'});
-      }}/>} onOpen={id=>openStudent(id,gridRows,topic.name)} renderReadiness={id=>{
+      }}} onOpen={id=>openStudent(id,gridRows,topic.name)} renderReadiness={id=>{
        const student=roster.find(person=>person.id===id);
        return <ReadinessChip status={student?readiness(prerequisites(topic,student)):'Unchecked'}/>;
       }}/>
@@ -399,7 +443,17 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
  </Fragment>;
  const orderInTitle=!page&&hasSequence&&orderUI!=='toggle';
  return <EvidenceOptions.Provider value={{layout,compact:false,scenario,mastery:masteryColours,hideCounts,subtleExpanded}}><section className="tp-page" data-mastery-palette={masteryColours} aria-label="Textbook progress">
-  <PrototypeControls><DesignOptions><label>Page header<select aria-label="Page header layout" value={header} onChange={e=>setHeader(e.target.value as 'card'|'bar')}><option value="card">01 · Textbook card</option><option value="bar">02 · Compact bar</option></select></label><label>Sequence switch<select aria-label="Sequence switch placement" value={orderUI} onChange={e=>setOrderUI(e.target.value as 'toggle'|'title'|'menu')}><option value="menu">01 · Dropdown in the page title</option><option value="toggle">02 · Toggle beside the view toggle</option><option value="title">03 · Toggle in the page title</option></select></label><label>Overview pacing dates<select aria-label="Overview pacing dates" value={pacingLayout} onChange={e=>setPacingLayout(e.target.value==='stacked'?'stacked':'inline')}><option value="inline">Side by side</option><option value="stacked">Stacked</option></select></label><label>Mastery distribution<select aria-label="Mastery distribution layout" value={layout} onChange={e=>setLayout(e.target.value as DistributionLayout)}><option value="stacked">01 · Labelled stacked bar</option><option value="counts">02 · Counts by mastery level</option><option value="dots">03 · Student dots (small classes only)</option><option value="symbols">04 · Stacked bar with mastery symbols</option></select></label><label>Mastery palette<select aria-label="Mastery palette" value={masteryColours} onChange={e=>setMasteryColours(masteryPalette(e.target.value))}>{Object.entries(masteryPalettes).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>Expanded subtopic mastery<select value={subtleExpanded?'neutral':'colour'} onChange={e=>setSubtleExpanded(e.target.value==='neutral')}><option value="colour">Use mastery palette</option><option value="neutral">Use neutral colours on expanded rows</option></select></label><label>Counts in graph segments<select value={hideCounts?'hidden':'visible'} onChange={e=>setHideCounts(e.target.value==='hidden')}><option value="visible">Show counts</option><option value="hidden">Hide counts</option></select></label><p>All layouts show the same students and evidence. Dots are a small-class exploration; above 60 students they switch to a scalable bar. No evidence stays separate from the five mastery levels.</p></DesignOptions><label>Scenario<select aria-label="Mastery evidence scenario" value={scenario} onChange={e=>{setScenario(e.target.value as EvidenceScenario);clearStudentFilters()}}><option value="current">Current illustrative class</option><option value="split">Wide spread</option><option value="limited">Limited evidence</option><option value="none">No evidence yet</option></select></label></PrototypeControls>
+  <PrototypeControls><DesignOptions><label>Topic sequence mastery<select aria-label="Topic sequence mastery layout" value={sequenceMastery} onChange={event=>{
+  const next=new URLSearchParams(params);
+  next.set('sequenceMastery',event.target.value);
+  setParams(next,{replace:true});
+ }}><option value="01">01 · Subtopics and class mastery</option><option value="02">02 · Switch between class and subtopic mastery</option><option value="03">03 · Subtopic mastery</option></select></label>
+  <label>Overview subtopic alerts<select value={attentionStyle} onChange={event=>{
+   const next=new URLSearchParams(params);
+   next.set('overviewAttention',event.target.value);
+   setParams(next,{replace:true});
+  }}><option value="solid">Solid warning chips</option><option value="badge">Notification badges</option></select></label>
+  <label>Page header<select aria-label="Page header layout" value={header} onChange={e=>setHeader(e.target.value as 'card'|'bar')}><option value="card">01 · Textbook card</option><option value="bar">02 · Compact bar</option></select></label><label>Sequence switch<select aria-label="Sequence switch placement" value={orderUI} onChange={e=>setOrderUI(e.target.value as 'toggle'|'title'|'menu')}><option value="menu">01 · Dropdown in the page title</option><option value="toggle">02 · Toggle beside the view toggle</option><option value="title">03 · Toggle in the page title</option></select></label><label>Overview pacing dates<select aria-label="Overview pacing dates" value={pacingLayout} onChange={e=>setPacingLayout(e.target.value==='stacked'?'stacked':'inline')}><option value="inline">Side by side</option><option value="stacked">Stacked</option></select></label><label>Mastery distribution<select aria-label="Mastery distribution layout" value={layout} onChange={e=>setLayout(e.target.value as DistributionLayout)}><option value="stacked">01 · Labelled stacked bar</option><option value="counts">02 · Counts by mastery level</option><option value="dots">03 · Student dots (small classes only)</option><option value="symbols">04 · Stacked bar with mastery symbols</option></select></label><label>Mastery palette<select aria-label="Mastery palette" value={masteryColours} onChange={e=>setMasteryColours(masteryPalette(e.target.value))}>{Object.entries(masteryPalettes).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>Expanded subtopic mastery<select value={subtleExpanded?'neutral':'colour'} onChange={e=>setSubtleExpanded(e.target.value==='neutral')}><option value="colour">Use mastery palette</option><option value="neutral">Use neutral colours on expanded rows</option></select></label><label>Counts in graph segments<select value={hideCounts?'hidden':'visible'} onChange={e=>setHideCounts(e.target.value==='hidden')}><option value="visible">Show counts</option><option value="hidden">Hide counts</option></select></label><p>All layouts show the same students and evidence. Dots are a small-class exploration; above 60 students they switch to a scalable bar. No evidence stays separate from the five mastery levels.</p></DesignOptions><label>Scenario<select aria-label="Mastery evidence scenario" value={scenario} onChange={e=>{setScenario(e.target.value as EvidenceScenario);clearStudentFilters()}}><option value="current">Current illustrative class</option><option value="split">Wide spread</option><option value="limited">Limited evidence</option><option value="none">No evidence yet</option></select></label></PrototypeControls>
   {notice&&!inSheet&&<div role="status" className="tp-notice">{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss notification">×</button></div>}
   {topicParam&&topicParam!=='focus'&&!topic&&<div className="tp-notice">This topic is not in this class sequence.<button onClick={()=>goTopic()}>Show sequence</button></div>}
   <div className="tp-view-bar"><div className="tp-view-toggle" role="group" aria-label="Textbook progress view"><button aria-pressed={!page} onClick={()=>goTopic()}>Overview</button><button aria-pressed={!!page} disabled={!!selected&&!focus} onClick={()=>focus?goTopic('focus'):setFocusChoice('')}>◎ Topic focus</button></div>{!page&&hasSequence&&orderUI==='toggle'&&<div className="tp-view-toggle" role="group" aria-label="Topic order">{(['sequence','textbook'] as const).map(v=><button key={v} aria-pressed={order===v} onClick={()=>setOrder(v)}>{v==='sequence'?'My sequence':'Textbook order'}</button>)}</div>}<div className="tp-view-actions"><button className="tp-about" onClick={()=>setShowAbout(true)}>About this view ⓘ</button>{!page&&!studentId&&<button className="tp-outline" onClick={()=>setEditPlan(true)}>{hasSequence?'Edit scope & sequence':'Add scope & sequence'}</button>}</div></div>
@@ -416,13 +470,13 @@ export default function TextbookProgress({item,learners,studentId}:{item:Dashboa
    <ActionMenu label="topic focus">{dismiss=><div><button onClick={()=>{dismiss();setEditPlan(true)}}>Edit scope &amp; sequence</button></div>}</ActionMenu>
   </section>}
   {draftList}
-  {!page&&<Overview item={item} plan={plan} roster={roster} individual={!!selected} values={values} onTopic={goTopic} onStudent={(id,name,subtopic)=>openStudent(id,roster,name,subtopic)} order={shownOrder} hasSequence={hasSequence} pacingLayout={pacingLayout} onBuild={build} onFocus={studentId?undefined:setFocus} onOpenTextbook={setTextbookChapter} recommendations={overviewRecommendations()} taskCount={taskCount}/>}
+  {!page&&<Overview item={item} plan={plan} roster={roster} individual={!!selected} values={values} onTopic={goTopic} onStudent={(id,name,subtopic)=>openStudent(id,roster,name,subtopic)} order={shownOrder} hasSequence={hasSequence} pacingLayout={pacingLayout} masteryOption={sequenceMastery} attentionStyle={attentionStyle} onBuild={build} onAssignStudents={students=>build(undefined,'Topic practice',students)} onFocus={studentId?undefined:setFocus} onOpenTextbook={setTextbookChapter} recommendations={overviewRecommendations()} taskCount={taskCount}/>}
   {inSheet&&topic&&<TopicSheet suspended={!!reportTask||!!studentSheet} title={`${topic.name} · ${selected?.name??item.name}`} item={item} order={shownOrder} onOrder={setOrder} hasSequence={hasSequence} entries={entries} current={topic.name} onTopic={goTopic} onClose={()=>goTopic()} header={topicHeader}>{notice&&<div role="status" className="tp-notice">{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss notification">×</button></div>}{topicContent}</TopicSheet>}
   {reportTask&&<TopicTaskReport key={reportTask.id} item={item} task={reportTask} onClose={closeReport}/>}
   {preview&&<TeachingPreview action={preview} onClose={()=>setPreview(null)} onDraft={()=>{contextAction({...preview,kind:"Build a task"});setPreview(null)}}/>}
   {editPlan&&<ScopeSequenceSheet item={item} plan={plan} initialTopic={topic?.name} onSave={savePlan} onClose={()=>setEditPlan(false)}/>}
   {studentSheet&&<StudentProgressSheet item={item} learners={studentSheet.learners} studentId={studentSheet.id}
-   plan={plan} initialTopic={studentSheet.topic} initialSubtopic={studentSheet.subtopic} order={shownOrder} nested={inSheet} checkInAssigned={checkInAssigned}
+   plan={plan} initialTopic={studentSheet.topic} initialSubtopic={studentSheet.subtopic} order={shownOrder} onOrder={setOrder} hasSequence={hasSequence} nested={inSheet} checkInAssigned={checkInAssigned} attentionStyle={attentionStyle}
    onStudent={id=>setStudentSheet({...studentSheet,id})} onClose={closeStudent}
    onPractice={(name,kind,content)=>build(plan.topics.find(t=>t.name===name),kind,learners.filter(student=>student.id===studentSheet.id),content)}/>}
   <dialog ref={modal} className="tp-dialog" onCancel={closeModal} onClick={e=>{if(e.target===e.currentTarget)closeModal()}} aria-label={draft?'Build a task':focusChoice!==null?'Choose a topic focus':textbookChapter?`Textbook · ${textbookChapter.name}`:'About textbook progress'}><div className="tp-dialog-body"><button className="tp-dialog-close" onClick={closeModal} aria-label="Close dialog">×</button>

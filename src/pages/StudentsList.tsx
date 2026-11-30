@@ -1,3 +1,6 @@
+import {DisplayAvatar} from '../test-controls/TableDisplay';
+import {StudentColumnSort} from '../components/StudentColumnSort';
+import {sortStudentsByName,studentSortDirection} from '../components/student-name-sort';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { loadData } from '../data/storage';
@@ -7,6 +10,7 @@ export default function StudentsList() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<Class[]>([]);
   const [filterClass, setFilterClass] = useState('');
+ const [studentSort,setStudentSort]=useState('');
 
   useEffect(() => {
     const data = loadData();
@@ -55,18 +59,18 @@ export default function StudentsList() {
         <table className="table">
           <thead>
             <tr>
-              <th>Name</th>
+              <th scope="col" aria-sort={studentSortDirection(studentSort)}><StudentColumnSort value={studentSort} onChange={setStudentSort}>Student {filteredStudents.length} / {students.length}</StudentColumnSort></th>
               <th>Class</th>
               <th>Mathspace Group</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {filteredStudents.map(student => (
+            {sortStudentsByName(filteredStudents, studentSort, student => student.name, student => student.lastName).map(student => (
               <tr key={student.id}>
                 <td>
-                  <Link to={`/students/${student.id}`} style={{ fontWeight: 500, color: '#3b82f6' }}>
-                    {student.name}
+                  <Link to={`/students/${student.id}`} className="student-column-name">
+                    <DisplayAvatar name={student.name} src={student.avatarUrl}/>{student.name}
                   </Link>
                 </td>
                 <td>{classes.find(c => c.id === student.classId)?.name}</td>

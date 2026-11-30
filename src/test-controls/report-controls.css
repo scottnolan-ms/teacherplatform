@@ -90,8 +90,8 @@
 .tc-app .tc-choice input[type=radio]:checked {border:5px solid #42168a}
 .tc-default-chip {background:#ddcfff;color:#42168a;font-size:12px;line-height:18px;padding:2px 6px;border-radius:4px}
 .tc-choice-hint {font-size:12px;color:#5a5a68}
-.tc-app .tc-modal-heading .tc-close-button {width:32px;height:32px;min-width:32px;background:transparent;color:#19191f;border:0;padding:0}
-.tc-app .tc-modal-heading .tc-close-button:hover {background:rgba(62,62,76,.1)}
+:is(.tc-app .tc-modal-heading,.tp-textbook-sheet-header) .tc-close-button {width:32px;height:32px;min-width:32px;background:transparent;color:#19191f;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;cursor:pointer}
+:is(.tc-app .tc-modal-heading,.tp-textbook-sheet-header) .tc-close-button:hover {background:rgba(62,62,76,.1)}
 .tc-close-button i {display:block;width:20px;height:20px;background:currentColor;mask:url('/assets/report-controls/close.svg') center/contain no-repeat}
 .tc-ux-notes {font-size:12px;color:#5a5a68;margin-top:16px}
 .tc-ux-notes summary {cursor:pointer;display:list-item;width:fit-content;padding:5px 10px;border-radius:1000px;color:#5a5a68;list-style-position:inside}
@@ -122,8 +122,6 @@
 .tc-app.tc-app .rp-sort {padding:0;border:0;background:transparent;color:#42168a;font:inherit;display:flex;align-items:center;gap:6px;min-height:28px}
 .tc-app.tc-app .rp-sort:hover {background:#f0e8ff}
 .rp-sort span {color:#8972b0}
-.rp-name-sort {display:flex;flex-direction:column;gap:4px}
-.tc-app .rp-name-sort select {font-size:12px;color:#42168a;background:white;border:0;max-width:160px}
 .tc-app .tc-status.closed {background:#c6f7ed;color:#005048}
 .rp-closed-icon {display:inline-block;width:16px;height:16px;background:currentColor;mask:url('/assets/report-controls/closed.svg') center/contain no-repeat}
 .tc-app .rp-progress-options {justify-content:flex-start;margin:4px 0 8px;flex-wrap:wrap}
@@ -161,9 +159,6 @@
 .tc-app.tc-app .tr-report-content {display:block}
 .tc-app.tc-app .tc-main>.tc-group-tabs+.tc-report {border:0;border-radius:0}
 .tc-app.tc-app .tc-main>:is(.tc-header,.tc-dashboard,.tc-overview,.tc-insights,.rp-prototype-toolbar) {margin-right:24px}
-:is(.tc-app.tc-app,.tp-page .tp-students-grid,.tp-page .tp-overview-students) .rp-name-sort {flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
-:is(.tc-app.tc-app,.tp-page .tp-students-grid,.tp-page .tp-overview-students) .rp-name-sort select {color:#5a5a68;font-weight:400;padding:4px 22px 4px 6px;border:0;border-radius:4px;background:transparent url('/assets/report-controls/arrow-down.svg') right 2px center/16px no-repeat;appearance:none;max-width:none}
-:is(.tc-app.tc-app,.tp-page .tp-students-grid,.tp-page .tp-overview-students) .rp-name-sort select:hover {background-color:#f4f5f5}
 .rp-sort-icon {display:block;width:16px;height:16px;flex:0 0 16px;background:currentColor;mask-position:center;mask-size:contain;mask-repeat:no-repeat}
 .tc-app .rp-prototype-toolbar {display:flex;align-items:center;gap:12px;padding:6px 10px;margin:0 0 12px;border:1px solid #dfdfe5;border-radius:8px;background:#f4f5f5;white-space:nowrap;overflow-x:auto;font-size:12px;color:#5a5a68}
 .rp-prototype-toolbar>span {font-size:10px;letter-spacing:1px}

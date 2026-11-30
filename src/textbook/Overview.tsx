@@ -1,4 +1,5 @@
 import {useRef,useState} from 'react';
+import {TopicBadge} from './TopicBadge';
 import {OverviewStudents} from './OverviewStudents';
 import {ActionMenu} from './TopicTools';
 import {MasteryAverageTile,SummaryTile} from './StudentLearningTiles';
@@ -6,15 +7,21 @@ import {NeedsAttentionTile} from './ReadinessPanel';
 import type {ReactNode} from 'react';
 import type {DashboardClass} from '../dashboard/model';
 import {topics as bookTopics} from '../dashboard/model';
-import {AverageMastery,Distribution,ProgressKey,SubtopicFlag,TopicEyebrow} from './EvidenceUI';
+import type {MasteryAttentionStyle} from './EvidenceUI';
+import {AverageMastery,Distribution,OverviewSubtopicMastery,ProgressKey,SubtopicFlag,TopicEyebrow} from './EvidenceUI';
 import {averageLevelsByStudent,pageRanges,paceStatus,priorSubtopicSupport,shortDate,subtopicComplete} from './model';
 import type {Learner,Plan,TopicPlan} from './model';
 
-type Props={item:DashboardClass;plan:Plan;roster:Learner[];individual:boolean;values:(t:TopicPlan,index:number,people?:Learner[])=>number[];onTopic:(name:string)=>void;onStudent:(id:string,topic?:string,subtopic?:string)=>void;order:'sequence'|'textbook';hasSequence:boolean;pacingLayout:'inline'|'stacked';onBuild:(topic?:TopicPlan)=>void;onFocus?:(topic:TopicPlan)=>void;onOpenTextbook:(topic:TopicPlan)=>void;recommendations:ReactNode;taskCount:(name:string)=>number};
+export type SequenceMasteryOption='01'|'02'|'03';
+
+type Props={item:DashboardClass;plan:Plan;roster:Learner[];individual:boolean;values:(t:TopicPlan,index:number,people?:Learner[])=>number[];onTopic:(name:string,subtopic?:string)=>void;masteryOption:SequenceMasteryOption;attentionStyle:MasteryAttentionStyle;onStudent:(id:string,topic?:string,subtopic?:string)=>void;order:'sequence'|'textbook';hasSequence:boolean;pacingLayout:'inline'|'stacked';onBuild:(topic?:TopicPlan)=>void;onAssignStudents:(students:Learner[])=>void;onFocus?:(topic:TopicPlan)=>void;onOpenTextbook:(topic:TopicPlan)=>void;recommendations:ReactNode;taskCount:(name:string)=>number};
 
 // Overview: where the class is in the textbook, how that compares with the plan, and how learning looks along the way.
-export function Overview({item,plan,roster,individual,values,onTopic,onStudent,order,hasSequence,pacingLayout,onBuild,onFocus,onOpenTextbook,recommendations,taskCount}:Props){
+export function Overview({item,plan,roster,individual,values,onTopic,onStudent,order,hasSequence,pacingLayout,masteryOption,attentionStyle,onBuild,onAssignStudents,onFocus,onOpenTextbook,recommendations,taskCount}:Props){
  const [tab,setTab]=useState<'Topics'|'Students'>('Topics');
+ const [masteryColumn,setMasteryColumn]=useState<'class'|'subtopic'>('class');
+ const showSubtopicCount=individual||masteryOption==='01';
+ const showSubtopicMastery=individual||masteryOption==='03'||(masteryOption==='02'&&masteryColumn==='subtopic');
  const [supportOnly,setSupportOnly]=useState(false);
  const supportFilter=useRef<HTMLInputElement>(null);
  const showStudents=!individual&&tab==='Students';
@@ -77,15 +84,22 @@ export function Overview({item,plan,roster,individual,values,onTopic,onStudent,o
      Needs attention <span className="tp-muted">({support.size})</span>
     </label>
    </div>}
-   {showStudents?<OverviewStudents support={support} supportOnly={supportOnly} item={item} topics={ordered} roster={roster} number={(_,index)=>order==='sequence'?index+1:chapter(ordered[index])} onTopic={onTopic} onStudent={onStudent}/>:<>
-   <div className="tp-table-wrap"><table className={`tp-table tp-overview-table tp-overview-pacing-${pacingLayout} ${individual?'tp-individual-overview':''}`}><colgroup><col className="tp-overview-topic"/><col className="tp-overview-teaching"/><col className="tp-overview-pacing"/>{!individual&&<col className="tp-overview-average"/>}<col/><col className="tp-overview-tasks"/><col className="tp-overview-actions"/></colgroup><thead><tr><th>Topic</th><th aria-label="Subtopics introduced"><span className="tp-subtopic-count"><SubtopicFlag/>Subtopics</span></th><th>Pacing</th>{!individual&&<th>Average mastery</th>}<th className={individual?undefined:'tp-class-mastery-cell'}>{individual?'Mastery':'Class mastery'}</th><th>Tasks</th><th>Actions</th></tr></thead><tbody>{ordered.map(t=>{
-    const seq=plan.topics.indexOf(t)+1,ch=chapter(t),p=paceStatus(t),count=taskCount(t.name),averages=results.get(t.name)?.averages??[];
+   {showStudents?<OverviewStudents support={support} supportOnly={supportOnly} item={item} topics={ordered} roster={roster} number={(_,index)=>order==='sequence'?index+1:chapter(ordered[index])} onTopic={onTopic} onStudent={onStudent} onAssign={onAssignStudents}/>:<>
+   <div className="tp-table-wrap"><table className={`tp-table tp-overview-table tp-overview-pacing-${pacingLayout} ${individual?'tp-individual-overview':''}`}><colgroup><col className="tp-overview-topic"/>{showSubtopicCount&&<col className="tp-overview-teaching"/>}<col className="tp-overview-pacing"/><col className="tp-overview-average"/><col/><col className="tp-overview-tasks"/><col className="tp-overview-actions"/></colgroup><thead><tr><th>Topic</th>{showSubtopicCount&&<th aria-label="Subtopics introduced"><span className="tp-subtopic-count"><SubtopicFlag/>Subtopics</span></th>}<th>Pacing</th><th>Average mastery</th><th className="tp-class-mastery-cell">{!individual&&masteryOption==='02'?
+     <div className="tp-toggle tp-mastery-column-toggle" role="group" aria-label="Mastery column">
+      <button type="button" className={masteryColumn==='class'?'active':undefined} aria-pressed={masteryColumn==='class'} onClick={()=>setMasteryColumn('class')}>Class mastery</button>
+      <button type="button" className={masteryColumn==='subtopic'?'active':undefined} aria-pressed={masteryColumn==='subtopic'} onClick={()=>setMasteryColumn('subtopic')}>Subtopic mastery</button>
+     </div>:showSubtopicMastery?'Subtopic mastery':'Class mastery'}</th><th>Tasks</th><th>Actions</th></tr></thead><tbody>{ordered.map(t=>{
+    const seq=plan.topics.indexOf(t)+1,ch=chapter(t),p=paceStatus(t),count=taskCount(t.name);
+    const {averages,subtopics}=results.get(t.name)!;
     return <tr key={t.name} className={t.name===plan.focus?'tp-topic-row tp-current-row':'tp-topic-row'}>
-     <td><div className="tp-topic-cell">{hasSequence&&<span className="tp-number" title="Position in your scope and sequence" data-row-tooltip>{String(seq).padStart(2,'0')}</span>}<div><TopicEyebrow number={ch} pages={pages.get(t.name)} focus={t.name===plan.focus}/><strong className="tp-overview-topic-name">{t.name}</strong><button className="tp-topic-link" aria-label={`Open topic ${t.name}`} onClick={()=>onTopic(t.name)}/></div></div></td>
-     <td>{t.introduced} of {t.subtopics.length}</td>
+     <td><div className="tp-topic-cell">{hasSequence&&<span className="tp-number" title="Position in your scope and sequence" data-row-tooltip>{String(seq).padStart(2,'0')}</span>}<TopicBadge topic={t.name}/><div><TopicEyebrow number={ch} pages={pages.get(t.name)} focus={t.name===plan.focus}/><strong className="tp-overview-topic-name">{t.name}</strong><button className="tp-topic-link" aria-label={`Open topic ${t.name}`} onClick={()=>onTopic(t.name)}/></div></div></td>
+     {showSubtopicCount&&<td>{t.introduced} of {t.subtopics.length}</td>}
      <td><div className="tp-overview-pace"><span className={`tp-pace tp-pace-${p.status.toLowerCase().replace(' ','-')}`}>{paceLabel(t)}</span><small>{t.start&&t.end?`${shortDate(t.start)} – ${shortDate(t.end)}`:'No dates set'}</small></div></td>
-     {!individual&&<td><AverageMastery noun="topic" values={averages} small/></td>}
-     <td className={individual?undefined:'tp-class-mastery-cell'}>{individual?<AverageMastery noun="topic" values={averages} individual small/>:<>{averages.some(Boolean)?<Distribution subject={t.name} values={averages.map(Math.floor)}/>:<span className="tp-muted" aria-label="No class distribution">—</span>}</>}</td>
+     <td className={showSubtopicMastery?'tp-overview-mastery-baseline':undefined}><AverageMastery noun="topic" values={averages} individual={individual}/></td>
+     <td className={showSubtopicMastery?'tp-class-mastery-cell tp-overview-mastery-baseline':'tp-class-mastery-cell'}>{showSubtopicMastery?
+      <OverviewSubtopicMastery topic={t} chapter={ch} values={subtopics} attentionStyle={attentionStyle} individual={individual} onOpen={name=>onTopic(t.name,name)}/>
+      :<>{averages.some(Boolean)?<Distribution subject={t.name} values={averages.map(Math.floor)}/>:<span className="tp-muted" aria-label="No class distribution">—</span>}</>}</td>
      <td>{count||'—'}</td>
      <td><ActionMenu label={t.name}>{dismiss=><div>
       <button onClick={()=>{dismiss();onBuild(t)}}>Assign</button>

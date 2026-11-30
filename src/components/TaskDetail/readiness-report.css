@@ -138,7 +138,7 @@
 
 .readiness-student-drawer .readiness-hide-scores{display:flex;align-items:center;gap:4px;border-radius:24px;padding:4px 8px;font-size:12px}.readiness-hide-scores .readiness-detail-icon,.readiness-drawer-toggle .readiness-detail-icon{width:20px;height:20px;flex-basis:20px}.drawer-collapsed .readiness-drawer-toggle .readiness-detail-icon{transform:scaleX(-1)}
 .readiness-score-sheet .readiness-top-tabs{height:56px;min-height:56px;padding:0 12px 0 0;background:white;justify-content:space-between}
-.readiness-top-tabs .tc-report-tabs{height:56px}.readiness-top-tabs .tc-report-tabs button{height:56px;border-radius:0;border-bottom-width:4px;font-size:16px;display:flex;align-items:center;gap:6px;padding:8px 12px}
+
 .readiness-top-tabs .tc-report-tabs i{width:24px;height:24px;flex-basis:24px}.readiness-top-tabs>.tc-icon-button{background:#dfdfe5;border:0;border-radius:50%;width:32px;height:32px;color:#32323c}
 .readiness-score-sheet .tr-sheet-main>.readiness-sheet-header{margin:-24px -24px 24px;padding:16px 24px}
 .readiness-score-marks{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#42168a;font-weight:600}

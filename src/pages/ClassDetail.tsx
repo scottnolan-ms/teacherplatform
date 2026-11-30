@@ -1,3 +1,5 @@
+import {StudentColumnSort} from '../components/StudentColumnSort';
+import {studentSortDirection} from '../components/student-name-sort';
 import { useState, useEffect, useMemo, Fragment } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { loadData } from '../data/storage';
@@ -27,7 +29,6 @@ export default function ClassDetail() {
   const [sortField, setSortField] = useState<SortField>('lastName');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [dateFilter] = useState<DateFilter>('this-week');
-  const [showSortMenu, setShowSortMenu] = useState(false);
   const [showGroupsFilter, setShowGroupsFilter] = useState(false);
   const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>([]);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
@@ -135,16 +136,6 @@ export default function ClassDetail() {
     return sorted;
   };
 
-  const handleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
-    setShowSortMenu(false);
-  };
-
   const toggleGroupFilter = (groupId: string) => {
     setSelectedGroupIds(prev =>
       prev.includes(groupId)
@@ -162,6 +153,8 @@ export default function ClassDetail() {
       </div>
     );
   }
+
+  const visibleStudents = getFilteredAndSortedStudents().filter(student => studentActivities.some(activity => activity.studentId === student.id));
 
   return (
     <div className="page">
@@ -288,44 +281,21 @@ export default function ClassDetail() {
             <table className="activity-table">
               <thead>
                 <tr>
-                  <th className="sortable-header">
-                    <div className="header-content">
-                      <span>Students ({students.length})</span>
-                      <button
-                        className="sort-button"
-                        onClick={() => setShowSortMenu(!showSortMenu)}
-                      >
-                        ▼
-                      </button>
-                    </div>
-                    {showSortMenu && (
-                      <div className="sort-menu">
-                        <button onClick={() => handleSort('lastName')}>
-                          Last name: A-Z {sortField === 'lastName' && sortDirection === 'asc' && '✓'}
-                        </button>
-                        <button onClick={() => handleSort('lastName')}>
-                          Last name: Z-A {sortField === 'lastName' && sortDirection === 'desc' && '✓'}
-                        </button>
-                        <button onClick={() => handleSort('firstName')}>
-                          First name: A-Z {sortField === 'firstName' && sortDirection === 'asc' && '✓'}
-                        </button>
-                        <button onClick={() => handleSort('firstName')}>
-                          First name: Z-A {sortField === 'firstName' && sortDirection === 'desc' && '✓'}
-                        </button>
-                        <button onClick={() => handleSort('mathspaceGroup')}>
-                          Mathspace group: Explorer-Trailblazer {sortField === 'mathspaceGroup' && sortDirection === 'asc' && '✓'}
-                        </button>
-                        <button onClick={() => handleSort('mathspaceGroup')}>
-                          Mathspace group: Trailblazer-Explorer {sortField === 'mathspaceGroup' && sortDirection === 'desc' && '✓'}
-                        </button>
-                        <button onClick={() => handleSort('groups')}>
-                          Groups: Fewest-Most {sortField === 'groups' && sortDirection === 'asc' && '✓'}
-                        </button>
-                        <button onClick={() => handleSort('groups')}>
-                          Groups: Most-Fewest {sortField === 'groups' && sortDirection === 'desc' && '✓'}
-                        </button>
-                      </div>
-                    )}
+                  <th scope="col" className="sortable-header" aria-sort={['firstName', 'lastName'].includes(sortField) ? studentSortDirection(sortDirection) : 'other'}>
+                    <StudentColumnSort value={`${sortField === 'firstName' ? 'first' : sortField === 'lastName' ? 'last' : sortField}-${sortDirection}`}
+                      onChange={value => {
+                        const [field, direction] = value.split('-');
+                        setSortField(field === 'first' ? 'firstName' : field === 'last' ? 'lastName' : field as SortField);
+                        setSortDirection(direction as SortDirection);
+                      }}
+                      extraOptions={[
+                        ['mathspaceGroup-asc', 'Mathspace group · Explorer to Trailblazer'],
+                        ['mathspaceGroup-desc', 'Mathspace group · Trailblazer to Explorer'],
+                        ['groups-asc', 'Groups · Fewest to most'],
+                        ['groups-desc', 'Groups · Most to fewest'],
+                      ]}>
+                      Student {visibleStudents.length} / {students.length}
+                    </StudentColumnSort>
                   </th>
                   <th>Groups</th>
                   <th>Summary</th>
@@ -364,7 +334,7 @@ export default function ClassDetail() {
                 </tr>
               </thead>
               <tbody>
-                {getFilteredAndSortedStudents().map(student => {
+                {visibleStudents.map(student => {
                   const activity = studentActivities.find(a => a.studentId === student.id);
                   if (!activity) return null;
 

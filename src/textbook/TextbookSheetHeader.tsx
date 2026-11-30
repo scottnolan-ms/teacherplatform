@@ -5,6 +5,6 @@ export function TextbookSheetHeader({item,title,closeLabel,onClose}:{item:Dashbo
  return <header className="tp-textbook-sheet-header">
   <ClassAvatar item={item}/>
   <div><small>{item.name}</small><h2>{title}</h2></div>
-  <button type="button" className="tp-textbook-sheet-close" aria-label={closeLabel} onClick={onClose}>×</button>
+  <button type="button" className="tc-icon-button tc-close-button" aria-label={closeLabel} onClick={onClose}><i aria-hidden="true"/></button>
  </header>;
 }

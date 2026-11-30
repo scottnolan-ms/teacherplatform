@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import TextbookProgress from '../textbook/TextbookProgress';
 import {legacyClasses} from '../dashboard/class-data';
+import {progressiveClass} from '../dashboard/progressive-class';
+import {useProgressiveStage} from '../test-controls/progressive-scenario';
 import { loadData, updateStudent, addStudentToGroup, removeStudentFromGroup, saveData } from '../data/storage';
 import type { Student, Class, PersistentGroup, MathspaceGroup } from '../types';
 
@@ -19,6 +21,7 @@ export default function StudentDetailContent({ studentId, isCompact = false, sta
   const [showAddToGroup, setShowAddToGroup] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [section,setSection]=useState(startInTextbook?'textbook':'profile');
+  const [stage] = useProgressiveStage();
 
   const loadStudentData = () => {
     const data = loadData();
@@ -86,6 +89,12 @@ export default function StudentDetailContent({ studentId, isCompact = false, sta
     );
   }
 
+  const textbookClass = section === 'textbook'
+    ? student.classId === 'class-progressive-results'
+      ? progressiveClass(stage)
+      : legacyClasses(loadData()).find(item => item.id === student.classId)
+    : undefined;
+
   return (
     <div className={`student-detail-content ${isCompact ? 'compact' : ''}`}>
       {!isCompact && (
@@ -107,7 +116,9 @@ export default function StudentDetailContent({ studentId, isCompact = false, sta
       )}
 
       <nav className="cw-tabs" aria-label="Student sections"><button aria-current={section==='profile'?'page':undefined} onClick={()=>setSection('profile')}>Student details</button><button aria-current={section==='textbook'?'page':undefined} onClick={()=>setSection('textbook')}>Textbook progress</button></nav>
-      {section==='textbook' ? (()=>{const item=legacyClasses(loadData()).find(c=>c.id===student.classId);return item?<TextbookProgress key={student.id} item={item} learners={[{id:student.id,name:student.name}]} studentId={student.id}/>:<p>No class textbook is available.</p>})() : <>
+      {section==='textbook' ? (textbookClass
+        ? <TextbookProgress key={student.id} item={textbookClass} learners={[{id:student.id,name:student.name}]} studentId={student.id}/>
+        : <p>No class textbook is available.</p>) : <>
       <div className="card">
         <h3>Mathspace Group</h3>
         <div style={{ marginTop: '1rem' }}>

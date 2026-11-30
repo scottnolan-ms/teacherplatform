@@ -20,7 +20,6 @@
 .pp-app.pp-app .pp-report .tc-student .tr-avatar{width:32px;height:32px;flex-shrink:0}
 .pp-app.pp-app .pp-report .tr-student-scorecard{margin-left:auto}
 .pp-app .pp-report .pp-chip{font-size:12px!important}
-.pp-app .pp-report .tc-report-title{padding-left:24px;border:0}
 .pp-app .pp-report .pp-report-filters{padding:12px 24px;gap:12px;flex-wrap:wrap}
 .pp-app .pp-report .pp-report-filters :is(select,input){border-radius:1000px;font-size:12px}
 .pp-app .pp-report .pp-report-filters .tc-search{margin-left:auto;width:210px}
@@ -149,7 +148,6 @@
 @media(max-width:650px){.pp-app .pp-start{grid-template-columns:1fr}.pp-topline>label{font-size:10px}.pp-topline select{min-width:120px;max-width:160px}.pp-summary-heading{flex-wrap:wrap}.pp-upload-scope{align-items:stretch;flex-direction:column}.pp-responses-intro{flex-wrap:wrap}.pp-score-sheet .pp-score-heading{flex-wrap:wrap}.pp-score-sheet .tr-sheet-body{grid-template-columns:150px minmax(0,1fr)}}
 .pp-app .pp-dashboard .pp-summary-tiles>button{min-width:96px}
 /* Match the rule under the report tabs on the other task reports. */
-.pp-app.pp-app .pp-report>.tc-report-title{border-bottom:1px solid #dfdfe5}
 .pp-original-toolbar{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #e4deeb;background:#faf8fd}
 .pp-original-toolbar>span{font-size:12px;color:#73657f;margin-right:auto}
 .pp-original-toolbar>div{display:flex;align-items:center;gap:8px}

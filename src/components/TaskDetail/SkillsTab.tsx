@@ -1,3 +1,5 @@
+import {StudentColumnSort} from '../StudentColumnSort';
+import {sortStudentsByName,studentSortDirection} from '../student-name-sort';
 import { useState } from 'react';
 import type { SkillsTabData, MasteryLevel } from '../../types';
 
@@ -22,6 +24,7 @@ interface SkillsTabProps {
 export default function SkillsTab({ skillsData }: SkillsTabProps) {
   const { skills, students, classAverage } = skillsData;
   const [dateFilter, setDateFilter] = useState<string>('at-due-date');
+ const [studentSort,setStudentSort]=useState('');
 
   // Helper to get the appropriate mastery value based on date filter
   const getStudentMastery = (student: typeof students[0], skillId: string): number => {
@@ -158,7 +161,7 @@ export default function SkillsTab({ skillsData }: SkillsTabProps) {
         <table className="skills-matrix-table">
           <thead>
             <tr>
-              <th className="sticky-col student-col">Student</th>
+              <th scope="col" className="sticky-col student-col" aria-sort={studentSortDirection(studentSort)}><StudentColumnSort value={studentSort} onChange={setStudentSort}>Student {students.length} / {students.length}</StudentColumnSort></th>
               <th>Readiness</th>
               <th>Avg Mastery</th>
               <th>Skills/{skills.length}</th>
@@ -206,7 +209,7 @@ export default function SkillsTab({ skillsData }: SkillsTabProps) {
             </tr>
 
             {/* Student Rows */}
-            {students.map(student => (
+            {sortStudentsByName(students, studentSort, student => student.studentName, student => student.lastName).map(student => (
               <tr key={student.studentId}>
                 <td className="sticky-col student-col">
                   <div className="student-cell-compact">

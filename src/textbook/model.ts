@@ -63,6 +63,15 @@ export function subtopicComplete(values:number[]){
  return values.filter(value=>value>=3).length>values.length/2;
 }
 
+// Low results warrant follow-up. Missing evidence warrants follow-up once most of the class has completed the subtopic.
+export function subtopicAttention(values:number[],introduced:boolean){
+ if(!introduced)return values.map(()=>false);
+ const complete=subtopicComplete(values);
+ return values.map(value=>value===0?complete:value<3);
+}
+
+export const subtopicNumber=(chapter:number,index:number)=>`${chapter}.${String(index+1).padStart(2,'0')}`;
+
 export type SupportFlag={topic:string;subtopic:string;mastery:number};
 
 export function priorSubtopicSupport(plan:Plan,evidence:(topic:TopicPlan)=>number[][],today=DEMO_DATE){
@@ -73,10 +82,9 @@ export function priorSubtopicSupport(plan:Plan,evidence:(topic:TopicPlan)=>numbe
  for(const topic of prior){
   const introduced=evidence(topic).slice(0,topic.introduced);
   introduced.forEach((row,index)=>{
-   const classCompleted=subtopicComplete(row);
+   const attention=subtopicAttention(row,true);
    row.forEach((mastery,student)=>{
-    // Missing evidence can delay follow-up when most of the class has completed the subtopic.
-    if(mastery>=3||(mastery===0&&!classCompleted))return;
+    if(!attention[student])return;
     const flag={topic:topic.name,subtopic:topic.subtopics[index],mastery};
     const existing=flags.get(student);
     if(existing)existing.push(flag);

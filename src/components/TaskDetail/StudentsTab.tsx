@@ -1,3 +1,5 @@
+import {StudentColumnSort} from '../StudentColumnSort';
+import {sortStudentsByName,studentSortDirection} from '../student-name-sort';
 import {TableSelectAll} from '../TableSelectAll';
 import {FlagChips} from '../../test-controls/ReportFlags';
 import {hasReportFlags,timeAway} from '../../test-controls/report-flags';
@@ -41,6 +43,7 @@ export default function StudentsTab({ students, taskGroups, selectedStudentIds, 
   const showGroupColumn = (taskGroups?.length ?? 0) > 1;
   const getStudentGroup = (id: string) => taskGroups?.find(g => g.studentIds.includes(id));
   const [localSelectedStudents, setLocalSelectedStudents] = useState<string[]>([]);
+ const [studentSort,setStudentSort]=useState('');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   // Use controlled selection if provided, otherwise use local state
@@ -96,7 +99,7 @@ export default function StudentsTab({ students, taskGroups, selectedStudentIds, 
                 onChange={toggleSelectAll}
               />
             </th>
-            <th>Student</th>
+            <th scope="col" aria-sort={studentSortDirection(studentSort)}><StudentColumnSort value={studentSort} onChange={setStudentSort}>Student {students.length} / {students.length}</StudentColumnSort></th>
             {showGroupColumn && <th>Group</th>}
             <th>Progress</th>
             {showConfidenceColumn && <th>Confidence</th>}
@@ -108,7 +111,7 @@ export default function StudentsTab({ students, taskGroups, selectedStudentIds, 
           </tr>
         </thead>
         <tbody>
-          {students.map(student => (
+          {sortStudentsByName(students, studentSort, student => student.studentName, student => student.lastName).map(student => (
             <tr
               key={student.studentId}
               className={highlightAtRisk && atRiskStudentIds.includes(student.studentId) ? 'at-risk' : ''}

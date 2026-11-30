@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {TopicBadge} from './TopicBadge';
 import type {ReactNode,RefObject} from 'react';
 import {SubtopicFlag,TopicEyebrow} from './EvidenceUI';
 import {paceStatus,shortDate} from './model';
@@ -44,8 +45,11 @@ export function TopicHeader({topic,number,seq,pages,focused,sheet,summaryRef,act
  const label=pace.status==='Behind'?`Behind by ${-pace.delta}`:pace.status==='Ahead'?`Ahead by ${pace.delta}`:pace.status;
  return <header ref={headerRef} className={sheet?'tp-topic-heading tp-ts-heading':'tp-topic-heading tp-focus-heading'}>
   <div className="tp-topic-heading-title">
-   <TopicEyebrow seq={seq} number={number} pages={pages} focus={focused}/>
-   <h1>{topic.name}</h1>
+   <TopicBadge topic={topic.name}/>
+   <div>
+    <TopicEyebrow seq={seq} number={number} pages={pages} focus={focused}/>
+    <h1>{topic.name}</h1>
+   </div>
   </div>
   {summaryAbove&&<div className="tp-topic-stats" aria-label="Topic at a glance">
    <span className="tp-subtopic-count"><SubtopicFlag/><b>{topic.introduced} of {topic.subtopics.length}</b><span className="tp-sr"> subtopics introduced</span></span>

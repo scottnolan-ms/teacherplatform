@@ -1,0 +1,60 @@
+.student-column-sort {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding-inline: 3px;
+  border-radius: 4px;
+  color: #42168a;
+  font: 600 14px/18px 'Proxima Nova', Arial, sans-serif;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.student-column-sort:hover {
+  background: #f0e8ff;
+}
+
+.student-column-sort:has(select:focus-visible) {
+  outline: 2px solid #6e3ddd;
+  outline-offset: 1px;
+}
+
+.student-column-sort i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  mask: url('/assets/report-controls/arrow-down.svg') center / contain no-repeat;
+}
+
+.student-column-sort select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.student-column-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font: 600 14px/20px 'Proxima Nova', Arial, sans-serif;
+}
+
+a.student-column-name {
+  color: #32323c;
+}
+
+a.student-column-name:hover {
+  color: #42168a;
+}
