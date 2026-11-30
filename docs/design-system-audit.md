@@ -62,7 +62,8 @@ The next-steps list in section 5 is unchanged, except that step 2 means "export 
 | 3. Token package | Done. `../mathspace-design-system` is a local git repo, not pushed. It builds `dist/tokens.css` with light/dark, density, type-scale and layout modes, plus a typed JS map and `docs/TOKENS.md`. It has 7 tests and was checked in the browser through `preview.html`. Not done: font loading, effect and text styles, and wiring into this prototype. |
 | 4. Agent guardrails | Done 2026-11-30 on the same branch. `AGENTS.md` (rules for Codex), `CATALOGUE.md` (existing reusable components, duplicates to stop copying) and `npm run check:colours`, which fails if any file gains a hard-coded colour. Its baseline is `scripts/colour-baseline.json`: 3,282 literals in 54 files, and `--update` can only lower it. Not wired into `npm run build`, so it doesn't affect Vercel. |
 | Wiring tokens in | Not started. Depends on how Vercel builds (see below). |
-| 5 onwards | Not started. Strongest case for the Button pilot: at least ten button class families do the same job. |
+| 5. Button pilot | Built in the package on 2026-11-30 (not yet used in this app). `dist/button.css` is generated from the variables bound to all 109 Figma Button variants and checked against Figma side by side in `preview-button.html`. React `Button` with Figma-named props, 8 tests, and a Code Connect template that is not published. Tokens were refreshed first: `--ms-sys-focus-ring-inform` is now `--ms-sys-focus-ring-info`. Waiting on the token wiring to replace buttons on a page. |
+| 6 onwards | Not started. |
 
 **Vercel caveat for step 4.** If Vercel builds teacherplatform from source, a `file:../mathspace-design-system` dependency will fail there, because the sibling folder isn't in this repo. There are three options:
 - (a) Publish the package to its own GitHub repo and depend on it by git URL.

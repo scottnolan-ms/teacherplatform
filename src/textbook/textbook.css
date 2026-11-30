@@ -856,9 +856,8 @@ body:has(.tp-task-report-portal) .tr-detail-portal:not(.tp-task-report-portal) >
  border-inline-start:1px solid #ffffff80;
 }
 .tp-numbered-mastery-chips:has(.tp-mastery-badge-chip) {
- gap:18px 14px;
+ row-gap:18px;
  padding-block-start:14px;
- padding-inline-end:8px;
 }
 .tp-mastery-badge-chip {
  position:relative;
@@ -866,7 +865,7 @@ body:has(.tp-task-report-portal) .tr-detail-portal:not(.tp-task-report-portal) >
 .tp-mastery-warning-badge {
  position:absolute;
  inset-block-start:-14px;
- inset-inline-end:-8px;
+ inset-inline-end:-4px;
  display:inline-flex;
  align-items:center;
  gap:2px;
