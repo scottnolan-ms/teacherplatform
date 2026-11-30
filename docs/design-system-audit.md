@@ -60,7 +60,9 @@ The next-steps list in section 5 is unchanged, except that step 2 means "export 
 | 1. Repo hygiene | Done on branch `chore/design-system-baseline`: `.gitignore`, `npm test`, completion-status fix. `dist/` is still tracked until the Vercel setup is confirmed. |
 | 2. Export AI TEST variables | Done 2026-11-30. All 802 variables are in `../mathspace-design-system/tokens/figma-variables.json`. A checksum computed inside Figma matches the file (`c6baa266`). |
 | 3. Token package | Done. `../mathspace-design-system` is a local git repo, not pushed. It builds `dist/tokens.css` with light/dark, density, type-scale and layout modes, plus a typed JS map and `docs/TOKENS.md`. It has 7 tests and was checked in the browser through `preview.html`. Not done: font loading, effect and text styles, and wiring into this prototype. |
-| 4 onwards | Not started. Wiring the package into teacherplatform depends on how Vercel builds (see below). |
+| 4. Agent guardrails | Done 2026-11-30 on the same branch. `AGENTS.md` (rules for Codex), `CATALOGUE.md` (existing reusable components, duplicates to stop copying) and `npm run check:colours`, which fails if any file gains a hard-coded colour. Its baseline is `scripts/colour-baseline.json`: 3,282 literals in 54 files, and `--update` can only lower it. Not wired into `npm run build`, so it doesn't affect Vercel. |
+| Wiring tokens in | Not started. Depends on how Vercel builds (see below). |
+| 5 onwards | Not started. Strongest case for the Button pilot: at least ten button class families do the same job. |
 
 **Vercel caveat for step 4.** If Vercel builds teacherplatform from source, a `file:../mathspace-design-system` dependency will fail there, because the sibling folder isn't in this repo. There are three options:
 - (a) Publish the package to its own GitHub repo and depend on it by git URL.
