@@ -1,0 +1,16 @@
+# Dependencies (reinstalled from package-lock.json with `npm ci`)
+node_modules/
+
+# macOS
+.DS_Store
+
+# Tooling
+*.tsbuildinfo
+.vercel
+.env
+.env.*
+!.env.example
+
+# dist/ is still tracked on purpose until we confirm whether Vercel deploys
+# the committed build or builds from source. Once confirmed, uncomment:
+# dist/
