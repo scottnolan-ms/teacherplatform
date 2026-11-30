@@ -53,6 +53,22 @@ Still open:
 
 The next-steps list in section 5 is unchanged, except that step 2 means "export AI TEST", not DS2.
 
+### Progress
+
+| Step | Status |
+| --- | --- |
+| 1. Repo hygiene | Done on branch `chore/design-system-baseline`: `.gitignore`, `npm test`, completion-status fix. `dist/` is still tracked until the Vercel setup is confirmed. |
+| 2. Export AI TEST variables | Done 2026-11-30. All 802 variables are in `../mathspace-design-system/tokens/figma-variables.json`. A checksum computed inside Figma matches the file (`c6baa266`). |
+| 3. Token package | Done. `../mathspace-design-system` is a local git repo, not pushed. It builds `dist/tokens.css` with light/dark, density, type-scale and layout modes, plus a typed JS map and `docs/TOKENS.md`. It has 7 tests and was checked in the browser through `preview.html`. Not done: font loading, effect and text styles, and wiring into this prototype. |
+| 4 onwards | Not started. Wiring the package into teacherplatform depends on how Vercel builds (see below). |
+
+**Vercel caveat for step 4.** If Vercel builds teacherplatform from source, a `file:../mathspace-design-system` dependency will fail there, because the sibling folder isn't in this repo. There are three options:
+- (a) Publish the package to its own GitHub repo and depend on it by git URL.
+- (b) Copy `tokens.css` into this repo with a sync script.
+- (c) Keep deploying the committed `dist/`.
+
+(a) is the cleanest long term.
+
 ---
 
 Version 2 below (same day), kept for context. Changes from v1 are listed in section 7.
