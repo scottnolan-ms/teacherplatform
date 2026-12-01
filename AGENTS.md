@@ -4,9 +4,10 @@ This is a React 19 + Vite prototype of the Mathspace teacher experience, running
 
 ## Before you build anything
 
-1. **Look in [`CATALOGUE.md`](CATALOGUE.md) first.** If a component there does the job, use it. If it nearly does, extend it with a prop rather than making a copy.
-2. **Map Figma to code by component name, not by appearance.** When a Figma frame uses an instance of a design-system component (Button, Chip, Tooltip, Toast, Input field, Switch …), use the matching code component from the catalogue. Don't redraw it from the frame's measurements.
-3. **If nothing fits, say so in your summary.** Build the new piece as a component in `src/components/` (not inside the page file), and add it to `CATALOGUE.md` in the same change.
+1. **Follow `Code: ms-…` signposts.** When a Figma component's description starts with `Code: ms-<name>` (you'll see it under "Component descriptions" in Figma's design context), look that key up in `../mathspace-design-system/components/registry.json` and use the component it names, with the prop mapping it gives. Its `docs` page has a table for recognising the variant from the colour variables in Figma's generated code. If the line says the component is **not built yet**, don't build your own copy: say so and ask. **For now** this app can't import the package (see "Not wired in yet" below), so name the matching registry component and props in your summary and keep using the existing class family on that page. The approach is explained in `../mathspace-design-system/docs/COMPONENT-LOOKUP.md`.
+2. **Otherwise look in [`CATALOGUE.md`](CATALOGUE.md).** If a component there does the job, use it. If it nearly does, extend it with a prop rather than making a copy.
+3. **Map Figma to code by component name, not by appearance.** When a Figma frame uses an instance of a design-system component (Button, Chip, Tooltip, Toast, Input field, Switch …), use the matching code component from the catalogue. Don't redraw it from the frame's measurements.
+4. **If nothing fits, say so in your summary.** Build the new piece as a component in `src/components/` (not inside the page file), and add it to `CATALOGUE.md` in the same change.
 
 ## Colours, sizes and fonts
 

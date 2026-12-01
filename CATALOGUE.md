@@ -7,7 +7,7 @@ Check this before building UI (see `AGENTS.md`). "Files" counts how many files i
 - **Move:** good to reuse, but it lives in a feature folder. Import it from where it is. It will move to `src/components/` or the design-system package later.
 - **Replace:** several copies exist. Don't add another one. A single version is planned in `mathspace-design-system`.
 
-The Figma column names the matching component set in **DS2 - Mathspace - AI TEST**. `?` means the match isn't confirmed yet; `–` means there is no Figma component.
+The Figma column names the matching component set in **DS2 - Mathspace - AI TEST**. `?` means the match isn't confirmed yet; `–` means there is no Figma component. A key such as `ms-button` means the component is in the shared package: its Figma description starts with `Code: ms-button`, and `../mathspace-design-system/components/registry.json` has the import and prop mapping.
 
 ## Layout and navigation
 
@@ -36,7 +36,7 @@ The Figma column names the matching component set in **DS2 - Mathspace - AI TEST
 | `ReportIconButton` | `src/test-controls/ReportIconButton.tsx` | 4 | ? | Move | Icon-only button with an accessible label. |
 | `StudentRowMenu` | `src/test-controls/StudentRowMenu.tsx` | 3 | – | Move | "More" menu on a student row. |
 | `StudentActionsMenu` | `src/test-controls/StudentActionsMenu.tsx` | 2 | – | Move | Bulk actions for selected students. |
-| Buttons (CSS only) | many | – | Button | Replace | There is no `Button` component. At least ten class families do the same job: `btn`, `btn-report`, `dashboard-btn`, `dash-primary`, `tp-primary`/`tp-outline`, `tc-primary`/`tc-text`, `tc-create-*`, `pp-primary`, `rc-primary`. Until the shared `Button` arrives, reuse the class family already used on the page you're editing; don't start a new one. |
+| Buttons (CSS only) | many | – | Button (`ms-button`) | Replace | `Button` (`ms-button`) is built in `mathspace-design-system` but this app can't import it until the package is wired in. Until then there is no `Button` component here. At least ten class families do the same job: `btn`, `btn-report`, `dashboard-btn`, `dash-primary`, `tp-primary`/`tp-outline`, `tc-primary`/`tc-text`, `tc-create-*`, `pp-primary`, `rc-primary`. Until the shared `Button` arrives, reuse the class family already used on the page you're editing; don't start a new one. |
 
 ## Students and tables
 
