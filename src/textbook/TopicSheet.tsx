@@ -17,7 +17,7 @@ export default function TopicSheet({title,item,order,onOrder,hasSequence,entries
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open],.rc-backdrop,.readiness-attention-dialog,:popover-open'))close()};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)});
  useEffect(()=>{sheet.current?.scrollTo({top:0})},[current]);
  return <div className={closing?'tp-ts-backdrop closing':'tp-ts-backdrop'} onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><div className="tp-topic-sheet" role="dialog" inert={suspended} aria-modal="true" aria-label={title} tabIndex={-1} ref={sheet}>
-  <TextbookSheetHeader item={item} title="Textbook progress" closeLabel="Close topic" onClose={close}/>
+  <TextbookSheetHeader item={item} title="Textbook Mastery" closeLabel="Close topic" onClose={close}/>
   <div className="tp-ts-body">
    <TopicNavigator order={order} onOrder={onOrder} hasSequence={hasSequence} entries={entries} current={current} onTopic={onTopic}/>
    <div className="tp-ts-main">{header}{children}</div>

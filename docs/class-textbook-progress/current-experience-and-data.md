@@ -1,4 +1,4 @@
-# Class textbook progress: current experience and data reference
+# Class Textbook Mastery: current experience and data reference
 
 Status: local prototype inspected 26 October 2026. This is a descriptive reference, not a production specification or an endorsement of its algorithms. Product purpose is inferred from the code and on-screen explanations. Suggested production requirements are explicitly labelled below.
 
@@ -6,7 +6,7 @@ Status: local prototype inspected 26 October 2026. This is a descriptive referen
 
 The tab connects the class teaching plan to an illustrative view of student understanding across a textbook. It supports a loop of reviewing evidence, investigating students or skills, preparing a response and checking subsequent progress. Its scope is cumulative class/topic learning rather than the result of one task.
 
-The class workspace has Activity, Planner, Insights, Textbook progress, Skills and Tasks sections. Dashboard topic-focus links can enter the tab directly. The global Textbook navigation currently leads to a separate stub; it is not this class experience. A legacy class shell adapts into the same new textbook component.
+The class workspace has Activity, Planner, Insights, Textbook Mastery, Skills and Tasks sections. Dashboard topic-focus links can enter the tab directly. The global Textbook navigation currently leads to a separate stub; it is not this class experience. A legacy class shell adapts into the same new textbook component.
 
 ## Concepts that must not be conflated
 

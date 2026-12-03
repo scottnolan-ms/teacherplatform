@@ -9,6 +9,7 @@ const get=id=>classes.find(c=>c.id===`dash-${id}`);
 assert.equal(featured(get('8a')).kind,'empty');
 assert.equal(featured(get('8b')).kind,'first');
 assert.equal(featured(get('10a')).kind,'focus');
+assert.equal(featured(get('10a'),false).kind,'task');
 assert.equal(featured(get('10c')).kind,'idle');
 const urgent=get('7c');
 assert.equal(featured(urgent).task.completed,false);

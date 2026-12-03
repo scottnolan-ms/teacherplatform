@@ -58,7 +58,10 @@ The Figma column names the matching component set in **DS2 - Mathspace - AI TEST
 | `SubtopicFlag` | `src/textbook/EvidenceUI.tsx` | 4 | – | Move | Flag marking a subtopic that needs attention. |
 | `SubtopicMastery` | `src/textbook/SubtopicMastery.tsx` | 1 | ? | Move | Subtopic mastery table. Keep it separate from skill mastery chips. |
 | `ReadinessChip` | `src/textbook/ReadinessPanel.tsx`, `src/components/TaskDetail/ReadinessDetails.tsx` | 3 | – | Replace | Topic readiness chip. Two versions exist. |
+| `ReadinessDistribution` | `src/components/TaskDetail/ReadinessDistribution.tsx` | 1 | – | Shared | Proportional class readiness bar with icons and student counts. |
+| `ReportSummaryMetrics` | `src/components/ReportSummaryMetrics.tsx` | 2 | – | Shared | Progress, participation, time and result tiles for task report summaries. |
 | `DifficultyChip` | `src/components/DifficultyChip.tsx` | 3 | Chips | Shared | Question or task difficulty level. |
+| `TaskParticipationBar` | `src/components/TaskParticipationBar.tsx` | 2 | Chip-Task-Completion-Distribution | Shared | Completion and participation distribution for featured tasks and class task tables. |
 | `ProgressDisplay` | `src/test-controls/ProgressDisplay.tsx` | 5 | – | Move | Progress bar or count for task completion. |
 
 ## Icons

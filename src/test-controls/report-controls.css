@@ -127,7 +127,7 @@
 .tc-app .rp-progress-options {justify-content:flex-start;margin:4px 0 8px;flex-wrap:wrap}
 .rp-progress {position:relative;width:140px;min-height:24px;outline-offset:3px;cursor:help;color:#0047b3}
 .rp-progress:focus-visible {outline:2px solid #6e3ddd;border-radius:12px}
-.rp-progress-label {display:flex;align-items:center;gap:4px;font-size:12px;line-height:16px;white-space:nowrap}
+.rp-progress-label {display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
 .rp-progress-label span {flex:1}
 .rp-progress-label i {width:16px;height:16px;flex:0 0 16px;mask-position:center;mask-size:contain;mask-repeat:no-repeat;background:currentColor}
 .rp-progress-label img {width:16px;height:16px;object-fit:contain}

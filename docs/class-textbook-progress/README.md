@@ -1,4 +1,4 @@
-# Class textbook progress: handoff for Claude
+# Class Textbook Mastery: handoff for Claude
 
 Prepared 26 October 2026 from the current teacher-platform prototype source and a local browser inspection. These documents are self-contained; Claude does not need this conversation.
 

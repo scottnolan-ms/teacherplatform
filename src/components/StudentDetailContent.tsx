@@ -115,7 +115,7 @@ export default function StudentDetailContent({ studentId, isCompact = false, sta
         </div>
       )}
 
-      <nav className="cw-tabs" aria-label="Student sections"><button aria-current={section==='profile'?'page':undefined} onClick={()=>setSection('profile')}>Student details</button><button aria-current={section==='textbook'?'page':undefined} onClick={()=>setSection('textbook')}>Textbook progress</button></nav>
+      <nav className="cw-tabs" aria-label="Student sections"><button aria-current={section==='profile'?'page':undefined} onClick={()=>setSection('profile')}>Student details</button><button aria-current={section==='textbook'?'page':undefined} onClick={()=>setSection('textbook')}>Textbook Mastery</button></nav>
       {section==='textbook' ? (textbookClass
         ? <TextbookProgress key={student.id} item={textbookClass} learners={[{id:student.id,name:student.name}]} studentId={student.id}/>
         : <p>No class textbook is available.</p>) : <>

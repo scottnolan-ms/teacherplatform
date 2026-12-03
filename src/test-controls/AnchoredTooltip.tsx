@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 
 type Placement='above'|'below'|'left'|'right';
 
-export function AnchoredTooltip({anchor,id,className,children,role='tooltip',arrow=false}:{anchor:DOMRect;id:string;className:string;children:ReactNode;role?:'tooltip'|'dialog';arrow?:boolean}) {
+export function AnchoredTooltip({anchor,id,className,children,role='tooltip',arrow=false,preferBelow=false}:{anchor:DOMRect;id:string;className:string;children:ReactNode;role?:'tooltip'|'dialog';arrow?:boolean;preferBelow?:boolean}) {
  const ref=useRef<HTMLDivElement>(null);
  const [position,setPosition]=useState<{left:number;top:number;placement:Placement;offset:number}>({left:anchor.left,top:anchor.bottom+8,placement:'below',offset:0});
  useLayoutEffect(()=>{
@@ -25,9 +25,9 @@ export function AnchoredTooltip({anchor,id,className,children,role='tooltip',arr
    }
   }
   const left=clamp(x-box.width/2,margin,maxLeft);
-  const placement=above>=margin?'above':'below';
+  const placement=preferBelow&&below<=maxTop?'below':above>=margin?'above':'below';
   setPosition({left,top:placement==='above'?above:clamp(below,margin,maxTop),placement,offset:clamp(x-left,12,box.width-12)});
- },[anchor,arrow,children]);
+ },[anchor,arrow,children,preferBelow]);
  const {left,top,placement,offset}=position;
  return createPortal(<div ref={ref} id={id} role={role} className={className} style={{left,top}}>
   {children}

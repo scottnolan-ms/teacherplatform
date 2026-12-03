@@ -186,7 +186,7 @@ export default function ClassDetail() {
           className={`tab ${activeTab === 'textbook-progress' ? 'active' : ''}`}
           onClick={() => setActiveTab('textbook-progress')}
         >
-          Textbook Progress
+          Textbook Mastery
         </button>
       </div>
 
