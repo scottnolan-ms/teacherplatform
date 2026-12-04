@@ -63,10 +63,10 @@ export default function StudentProgressSheet({item,learners,studentId,plan,initi
   title:'Check prerequisite readiness',description:`${missing.length} prerequisite ${missing.length===1?'skill has':'skills have'} no evidence yet.`,
   kind:'Readiness check-in',skills:missing.map(skill=>skill.name),
  }:undefined);
- return <ReportSheet title="Student textbook progress" view="Student progress" onViewChange={()=>{}} onClose={onClose}
+ return <ReportSheet title="Student Textbook Mastery" view="Student progress" onViewChange={()=>{}} onClose={onClose}
   className={`tp-student-progress-portal ${nested?'tp-student-progress-nested':''}`}
-  dialogLabel="Student textbook progress"
-  renderHeader={close=><TextbookSheetHeader item={item} title="Student textbook progress" closeLabel="Close student progress" onClose={close}/>}>
+  dialogLabel="Student Textbook Mastery"
+  renderHeader={close=><TextbookSheetHeader item={item} title="Student Textbook Mastery" closeLabel="Close student progress" onClose={close}/>}>
   <div className="tp-page tp-student-workspace" data-mastery-palette={mastery}>
    <TopicNavigator order={order} onOrder={onOrder} hasSequence={hasSequence} entries={entries}
     current={topic?.name??''} onTopic={selectTopic} overview/>
@@ -127,7 +127,7 @@ export default function StudentProgressSheet({item,learners,studentId,plan,initi
       })}</tbody>
      </table></div>
     </>}
-    <p className="tp-student-profile-link"><Link to={`${classStudentPath(item.id,student.id)}?tab=textbook${topic?'&topic='+encodeURIComponent(topic.name):''}`}>Open student textbook progress →</Link></p>
+    <p className="tp-student-profile-link"><Link to={`${classStudentPath(item.id,student.id)}?tab=textbook${topic?'&topic='+encodeURIComponent(topic.name):''}`}>Open student Textbook Mastery →</Link></p>
    </main>
   </div>
  </ReportSheet>;

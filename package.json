@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node --test \"src/**/*.test.mjs\" \"scripts/*.test.mjs\"",
+    "check:colours": "node scripts/check-colours.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

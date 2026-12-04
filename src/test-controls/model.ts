@@ -3,7 +3,7 @@ import type {ReportActivity} from './report-flags';
 export type Status = 'In progress' | 'Paused' | 'Scheduled' | 'Completed' | 'Closed';
 export type Action = 'Pause' | 'Resume' | 'Start now' | 'Restart' | 'Reschedule' | 'Reassign';
 export type Mode = 'Scheduled' | 'Self-paced' | 'Untimed';
-export interface Attempt extends ReportActivity { id: number; name: string; group: string; mode: Mode; status: Status; previous?: Status; remaining: number; progress: number; start: string; due: string; pausedAt?: number; version: number; expires?: string; closedAt?: string; submittedAt?: string; accuracy?: number; timeSpent?: number; dueProgress?: number; markingProgress?: number; markingPending?: boolean; reportMode?: 'test' | 'custom'; durationMinutes?: number | null; calculator?: boolean; penalties?: boolean; attendanceNote?: string; reportQuestions?: Question[]; calculatorQuestions?: number[] }
+export interface Attempt extends ReportActivity { id: number; name: string; group: string; mode: Mode; status: Status; previous?: Status; remaining: number; progress: number; start: string; due: string; pausedAt?: number; version: number; expires?: string; closedAt?: string; submittedAt?: string; accuracy?: number; timeSpent?: number; dueProgress?: number; dueAccuracy?: number; markingProgress?: number; markingPending?: boolean; reportMode?: 'test' | 'custom'; durationMinutes?: number | null; calculator?: boolean; penalties?: boolean; attendanceNote?: string; reportQuestions?: Question[]; calculatorQuestions?: number[] }
 export const NOW = new Date('2026-09-25T10:20:00').getTime();
 export const seed: Attempt[] = ['Emma Johnson','Liam Martinez','Sophia Okonkwo','Noah Okafor','Olivia Petrov','Davis Mason','Amelia Chen','Lucas Wilson','Isla Patel','Ethan Nguyen','Mia Thompson','Oliver Lee'].map((name,i) => ({id:i+1,name,group:i<6?'Group 1':'Group 2',mode:i<6?'Scheduled':i<9?'Self-paced':'Untimed',status:i===4?'Completed':i===2||i===9?'Paused':i>=6&&i<9?'Scheduled':'In progress',previous:'In progress',remaining: i===2?28*60:40*60-i*61,progress:i===4?100:i>=6&&i<9?0:Math.min(85,20+i*7),start:i>=6&&i<9?'2026-09-28T09:00':'2026-09-25T10:00',due:i===9?'2026-09-24T15:00':i<6?'2026-09-25T11:00':'2026-09-28T15:00',pausedAt:i===2||i===9?NOW-12*60000:undefined,version:1}));
 export function effectiveStatus(s:Attempt,now:number):Status {
@@ -21,7 +21,7 @@ export function applyAction(rows:Attempt[],ids:number[],action:Action,opts:Optio
  const changed=rows.map(original=>{
  const s={...original,status:effectiveStatus(original,now)};
  if(!ids.includes(s.id)||!eligible(s,action))return s;
- if(action==='Reassign'){extra.push({...s,flags:[...(opts.fresh?[]:s.flags??[]),{id:`reassigned-${nextId}-${now}`,kind:'reassigned',label:'Task reassigned',at:new Date(now).toISOString(),detail:`Reassigned from ${s.group} to ${opts.group}. ${opts.fresh?'Fresh attempt.':'Saved answers retained.'}`}],timeAwaySeconds:opts.fresh?undefined:s.timeAwaySeconds,id:nextId++,group:opts.group,...(s.durationMinutes!==undefined?{durationMinutes:opts.minutes,mode:'Scheduled' as Mode,calculator:rows.find(r=>ids.includes(r.id))?.calculator,penalties:rows.find(r=>ids.includes(r.id))?.penalties}:{}),status:'Scheduled',progress:opts.fresh?0:s.progress,dueProgress:opts.fresh?0:s.progress,version:s.version+(opts.fresh?1:0),remaining:opts.minutes*60,start:opts.start,due:opts.due,pausedAt:undefined,closedAt:undefined,expires:new Date(new Date(opts.due).getTime()+86400000).toISOString(),timeSpent:opts.fresh?0:s.timeSpent});return s;}
+ if(action==='Reassign'){extra.push({...s,flags:[...(opts.fresh?[]:s.flags??[]),{id:`reassigned-${nextId}-${now}`,kind:'reassigned',label:'Task reassigned',at:new Date(now).toISOString(),detail:`Reassigned from ${s.group} to ${opts.group}. ${opts.fresh?'Fresh attempt.':'Saved answers retained.'}`}],timeAwaySeconds:opts.fresh?undefined:s.timeAwaySeconds,id:nextId++,group:opts.group,...(s.durationMinutes!==undefined?{durationMinutes:opts.minutes,mode:'Scheduled' as Mode,calculator:rows.find(r=>ids.includes(r.id))?.calculator,penalties:rows.find(r=>ids.includes(r.id))?.penalties}:{}),status:'Scheduled',progress:opts.fresh?0:s.progress,dueProgress:s.reportMode==='custom'?undefined:opts.fresh?0:s.progress,dueAccuracy:undefined,version:s.version+(opts.fresh?1:0),remaining:opts.minutes*60,start:opts.start,due:opts.due,pausedAt:undefined,closedAt:undefined,expires:new Date(new Date(opts.due).getTime()+86400000).toISOString(),timeSpent:opts.fresh?0:s.timeSpent});return s;}
  if(action==='Pause')return {...s,status:'Paused' as Status,previous:s.status,pausedAt:now};
  if(action==='Resume'){
  const wasStarted=s.previous!=='Scheduled';
@@ -43,10 +43,12 @@ export function demoRows(scenario:DemoScenario|'After expiry'='Mixed states'):At
  return seed.map((s,i)=>{
   const state=scenario==='After expiry'?'Closed':scenario==='Mixed states'?(['Closed','Closed','Before due date','After due date','Closed','Closed','Before due date','Before due date','After due date','After due date','Closed','Closed'] as const)[i]:scenario;
   const end=state==='Closed';
-  const done=state==='Closed'||(!end&&progress[i]===100);
+  const startedAfterDue=i===11;
+  const currentProgress=startedAfterDue&&state==='Before due date'?0:progress[i];
+  const done=state==='Closed'||(!end&&currentProgress===100);
   const iso=(hours:number)=>new Date(NOW+hours*3600000).toISOString();
-  return {...s,progress:progress[i],dueProgress:Math.max(0,progress[i]-20),accuracy:accuracy[i],timeSpent:progress[i]?12+i*3:0,
-   status:end?'Closed':done?'Completed':i===6?'Scheduled':i===2||i===9?'Paused':'In progress',
+  return {...s,progress:currentProgress,dueProgress:startedAfterDue?0:Math.max(0,progress[i]-20),dueAccuracy:accuracy[i],accuracy:accuracy[i],timeSpent:currentProgress?12+i*3:0,
+   status:end?'Closed':done?'Completed':currentProgress===0?'Scheduled':i===2||i===9?'Paused':'In progress',
    start:iso(i===6&&!end?2:i<6?-48:-72),due:iso(state==='Before due date'?(i<6?4:28):(i<6?-24:-12)),expires:iso(state==='Before due date'?(i<6?28:52):state==='After due date'?(i<6?24:36):(i<6?-2:-1)),
    closedAt:state==='Closed'||done?iso(-3):undefined,remaining:end||done?0:(45-i)*60,pausedAt:i===2||i===9?NOW-12*60000:undefined};
  });
@@ -58,7 +60,7 @@ export function attemptPhase(s:Attempt,now:number) {
 }
 export function tickAttempts(rows:Attempt[],now:number):Attempt[] {
  return rows.map(original=>{
-  const s=original.reportMode==='test'&&original.dueProgress===undefined&&now>=Date.parse(original.due)?{...original,dueProgress:original.progress}:original;
+  const s=original.dueProgress===undefined&&now>=Date.parse(original.due)?{...original,dueProgress:original.progress,dueAccuracy:original.accuracy}:original;
   if(s.durationMinutes!==undefined&&s.status==='Scheduled'&&now>=Date.parse(s.start)&&now<Date.parse(s.due))return {...s,status:'In progress',remaining:s.mode==='Untimed'?0:Math.min(s.remaining,Math.max(0,Math.ceil((Date.parse(s.due)-now)/1000)))};
   if(effectiveStatus(s,now)==='Closed')return {...s,status:'Closed',remaining:0};
   if(s.status==='Completed'||s.status==='Paused')return s;

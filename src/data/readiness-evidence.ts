@@ -6,12 +6,15 @@ export const prerequisiteSkills=[
  ['Use brackets in number sentences','AC9M6A03',6],['Write equivalent number sentences','AC9M6A03',6],['Use inverse operations','AC9M7A02',7],
  ['Translate words into expressions','AC9M7A01',7],['Evaluate numerical expressions','AC9M6A03',6],['Model a situation with an equation','AC9M7A01',7],['Solve equations with natural-number solutions','AC9M7A02',7],
 ] as const;
-export function applyReadinessEvidence(students:StudentTaskDetail[],data:SkillsTabData){
+export function applyReadinessEvidence(students:StudentTaskDetail[],data:SkillsTabData,establishedPrerequisites:ReadonlySet<string>){
  data.skills=prerequisiteSkills.map(([skillName,skillCode,yearLevel],i)=>({skillId:`skill-${i+1}`,skillName,skillCode,yearLevel,skillType:'prerequisite',classAverageMastery:0,proficientCount:0,totalStudents:students.length}));
  students.forEach((s,i)=>{
   const row=data.students.find(r=>r.studentId===s.studentId)!;
   const priorCount=i===2?2:i===4||i===7||(!s.questionsAnswered&&!s.priorReadiness)?0:13;
-  const values=data.skills.map((_,k):MasteryLevel=>i===0||i===3||i===6?4:i===1?(k%3===0?2:1):i===2?(k<4?0:4):i===4?0:i===5?(k<5?2:4):i===7?(k<11?1:4):((row.skillMasteriesAtDueDate?.[`skill-${k%10+1}`]??2) as MasteryLevel));
+  const values=data.skills.map((_,k):MasteryLevel=>{
+   if(establishedPrerequisites.has(s.studentId))return k%3===0?5:4;
+   return i===0||i===3||i===6?4:i===1?(k%3===0?2:1):i===2?(k<4?0:4):i===4?0:i===5?(k<5?2:4):i===7?(k<11?1:4):(row.skillMasteriesAtDueDate?.[`skill-${k%10+1}`]??2);
+  });
   const snapshot=Object.fromEntries(data.skills.map((k,n)=>[k.skillId,values[n]]));
   const latest=Object.fromEntries(data.skills.map((k,n)=>[k.skillId,(i===4?0:i===1?Math.min(5,values[n]+2):i===2?4:Math.min(5,values[n]+(n%3===0?1:0))) as MasteryLevel]));
   const proficient=values.filter(v=>v>=4).length;

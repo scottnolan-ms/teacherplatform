@@ -1,6 +1,25 @@
 import {populateReadinessQuestions} from './readiness-responses';
 import {applyReadinessEvidence,prerequisiteSkills} from './readiness-evidence';
 import type {Task, Student, TaskResult, TaskDetailData, StudentTaskDetail, QuestionDetail, SkillsTabData, TaskInsights, ReadinessLevel, MasteryLevel, SkillReference} from '../types';
+
+const higherPerformanceExamples: Record<string, readonly {result:number; established:boolean}[]> = {
+  'task-class-a-1': [
+    {result:97, established:true},
+    {result:83, established:false},
+  ],
+  'task-class-b-1': [
+    {result:97, established:true},
+    {result:93, established:true},
+    {result:90, established:false},
+    {result:87, established:true},
+    {result:100, established:true},
+    {result:93, established:false},
+    {result:83, established:true},
+    {result:90, established:false},
+    {result:97, established:true},
+  ],
+};
+
 function seededRandom(key:string){let seed=Array.from(key).reduce((s,c)=>Math.imul(s,31)+c.charCodeAt(0)|0,1);return ()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}}
 // Mock data generator function
 export function generateTaskDetailData(
@@ -23,8 +42,9 @@ export function generateTaskDetailData(
   const expiryDate = task.expiryDate ? new Date(task.expiryDate) : undefined;
 
   const studentDetails = generateStudentDetails(students, taskResult, skills, readinessTask?15:task.questionsCount || 10, latestDueDate, expiryDate);
+  const establishedPrerequisites = new Set<string>();
   if(task.taskType==='topic-readiness-checkin') {
-    const scenarios = [
+    const scenarios: {progress:number; result:number; ready:ReadinessLevel; prior?:ReadinessLevel; established?:boolean}[] = [
       {progress:0,result:0,ready:'ready',prior:'ready'},
       {progress:100,result:90,ready:'not-ready'},
       {progress:100,result:100,ready:'partially-ready'},
@@ -33,12 +53,30 @@ export function generateTaskDetailData(
       {progress:100,result:60,ready:'partially-ready',prior:'partially-ready'},
       {progress:100,result:60,ready:'ready'},
       {progress:100,result:30,ready:'not-ready'},
-    ] as const;
-    scenarios.forEach((scenario,index)=>{const student=studentDetails[index];if(!student)return;Object.assign(student,{completionProgress:scenario.progress,questionsAnswered:Math.round(student.totalQuestions*scenario.progress/100),resultPercentage:scenario.result,readiness:scenario.ready,priorReadiness:'prior' in scenario?scenario.prior:undefined,markCorrect:Math.round(student.totalQuestions*scenario.progress/100*scenario.result/100),markTotal:scenario.progress?Math.round(student.totalQuestions*scenario.progress/100):student.totalQuestions,status:scenario.progress===100?'completed':scenario.progress?'in-progress':'not-started',completedAt:scenario.progress===100?student.completedAt??latestDueDate.toISOString():undefined,timeSpentMinutes:scenario.progress?student.timeSpentMinutes||18:0});});
+      ...(higherPerformanceExamples[task.id]??[]).map(({result,established})=>({
+        progress:100, result, established, ready:established?'ready' as const:'partially-ready' as const,
+      })),
+    ];
+    scenarios.forEach((scenario,index)=>{
+      const student=studentDetails[index];
+      if(!student)return;
+      if(scenario.established)establishedPrerequisites.add(student.studentId);
+      const questionsAnswered=Math.round(student.totalQuestions*scenario.progress/100);
+      Object.assign(student,{
+        completionProgress:scenario.progress,
+        questionsAnswered,
+        resultPercentage:scenario.result,
+        readiness:scenario.ready,
+        priorReadiness:scenario.prior,
+        status:questionsAnswered===student.totalQuestions?'completed':questionsAnswered?'in-progress':'not-started',
+        completedAt:questionsAnswered===student.totalQuestions?student.completedAt??latestDueDate.toISOString():undefined,
+        timeSpentMinutes:questionsAnswered?student.timeSpentMinutes||18:0,
+      });
+    });
   }
   const skillsData = generateSkillsTabData(studentDetails, skills, task.classId);
   if(task.taskType==='topic-readiness-checkin') {
-    applyReadinessEvidence(studentDetails,skillsData);
+    applyReadinessEvidence(studentDetails,skillsData,establishedPrerequisites);
     populateReadinessQuestions(questions,studentDetails);
     for(const [index,name] of ['Find the gradient of a line segment','Find the midpoint of a line interval'].entries()) {
       const skillId=`topic-standard-${index+1}`;

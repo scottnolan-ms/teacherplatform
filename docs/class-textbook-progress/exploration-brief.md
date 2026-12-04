@@ -1,10 +1,10 @@
-# Exploration brief: Class textbook progress
+# Exploration brief: Class Textbook Mastery
 
 ## The problem to explore
 
 A mathematics teacher needs to connect their intended teaching sequence with evidence of how a class is learning, then decide what to do next. That decision might be to move on, revisit an idea, support a subset of students, provide extension, or collect better evidence before deciding.
 
-The current prototype calls this space **Class → Textbook progress**. Its working promise is: “Your teaching plan, informed by how students are learning.” Treat that name, location, hierarchy and layout as design hypotheses, not requirements.
+The current prototype calls this space **Class → Textbook Mastery**. Its working promise is: “Your teaching plan, informed by how students are learning.” Treat that name, location, hierarchy and layout as design hypotheses, not requirements.
 
 The central question is: **How can we help a teacher make a defensible next teaching decision without making them interpret a large reporting system or mistake missing evidence for weak understanding?**
 
@@ -56,7 +56,7 @@ Investigate at least three structurally different approaches. Possible starting 
 
 ## Questions worth challenging early
 
-1. Is “textbook progress” what teachers think they are doing, or does the name imply pages completed rather than learning?
+1. Does “Textbook Mastery” reflect what teachers think they are doing, and how should the view distinguish learning from pages completed?
 2. Is the primary unit a topic, skill, upcoming lesson, learning objective, student group or decision?
 3. Are planning and reporting helpful together, or does combining them create cognitive load and maintenance work?
 4. Which information is needed immediately, and which belongs behind an explicit investigation step?
@@ -102,4 +102,4 @@ Suggested evaluation measures include correct interpretation of missingness and 
 
 ## Ready-to-paste instruction
 
-> Act as a critical product-design and learning-analytics collaborator. Use the attached Class textbook progress brief and reference to explore better ways to help a mathematics teacher decide what to teach next, who needs what support, and when more evidence is needed. First frame the problem independently of the existing layout. Then examine the implementation as one hypothesis, not the target to reproduce. Preserve the distinction between teaching coverage, task results, prerequisite readiness, mastery, missing evidence and growth. Identify conceptual gaps, challenge unsupported assumptions and propose at least three substantially different solutions, including a simpler one. For each, give a teacher walkthrough, information hierarchy, data dependencies, uncertainty treatment and tradeoffs. Recommend what to test next and what would falsify your preferred direction. Clearly separate observed implementation facts, inferred product intent, proposed capabilities and open questions. Do not assume live data or validated calculations exist, invent user research, or start coding until the alternatives and their dependencies have been considered. Ask only the few questions that would materially change your recommendation; proceed with explicit assumptions for the rest.
+> Act as a critical product-design and learning-analytics collaborator. Use the attached Class Textbook Mastery brief and reference to explore better ways to help a mathematics teacher decide what to teach next, who needs what support, and when more evidence is needed. First frame the problem independently of the existing layout. Then examine the implementation as one hypothesis, not the target to reproduce. Preserve the distinction between teaching coverage, task results, prerequisite readiness, mastery, missing evidence and growth. Identify conceptual gaps, challenge unsupported assumptions and propose at least three substantially different solutions, including a simpler one. For each, give a teacher walkthrough, information hierarchy, data dependencies, uncertainty treatment and tradeoffs. Recommend what to test next and what would falsify your preferred direction. Clearly separate observed implementation facts, inferred product intent, proposed capabilities and open questions. Do not assume live data or validated calculations exist, invent user research, or start coding until the alternatives and their dependencies have been considered. Ask only the few questions that would materially change your recommendation; proceed with explicit assumptions for the rest.

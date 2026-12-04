@@ -39,6 +39,8 @@ for(const id of ['class-a','class-b']){
  const current=readinessView(report,true,[]);
  assert.ok(snapshot.students.some(s=>s.questionsAnswered===0&&readinessLevel(s)==='ready'),'Prior readiness with zero task progress');
  assert.ok(snapshot.students.some(s=>s.resultPercentage>=90&&readinessLevel(s)==='not-ready'),'High task result is independent of readiness');
+ const highPerformers=snapshot.students.filter(s=>s.resultPercentage>=80&&s.completionProgress===100&&readinessLevel(s)==='ready');
+ assert.ok(highPerformers.length>=(id==='class-b'?7:2),'Both demo classes include higher performers, with more in the stronger foundations class');
  assert.ok(snapshot.students.some(s=>s.questionsAnswered===0&&!readinessLevel(s)),'No activity without prior evidence remains unchecked');
  assert.ok(snapshot.skillsData.skills.every(s=>s.skillType==='prerequisite'));
  assert.ok(current.skillsData.skills.some(s=>s.yearLevel===9&&s.skillType==='topic-standard'));

@@ -220,7 +220,7 @@ function ClassOverview({ entry }: { entry: ClassEntry }) {
         <h2>{classStatus(entry)}</h2>
         <p>{scenario ? 'No shared gap appeared on the check-in items. Review the responses and see who still needs to attempt the check-in.'
           : !item.students.length ? 'Add students to start collecting readiness evidence.'
-          : 'There is no sample readiness evidence for a targeted warm-up in this class. You can still review its existing tasks and textbook progress.'}</p>
+          : 'There is no sample readiness evidence for a targeted warm-up in this class. You can still review its existing tasks and Textbook Mastery.'}</p>
         <div className="ta-actions">{scenario
           ? <Link className="ta-button ta-primary" to={viewLink('evidence', item.id)}>See the evidence</Link>
           : <Link className="ta-button ta-primary" to={classLink(item.id)}>Open class</Link>}</div>

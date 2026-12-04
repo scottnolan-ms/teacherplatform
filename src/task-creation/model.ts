@@ -14,6 +14,8 @@ export type AssignmentGroup = {
   students: string[];
   start: string;
   due: string;
+  allowLateWork?: boolean;
+  closes?: string;
   timer: 'when-student-begins' | 'scheduled' | 'untimed';
   duration: number;
   calculator: CalculatorMode;
@@ -28,6 +30,18 @@ export type TestSetup = {
   variations: boolean;
   integrity: boolean;
 };
+
+export type PracticeSetup = Pick<TestSetup, 'questions' | 'groups'> & {
+  instructions?: string;
+  calculator?: CalculatorMode;
+  hints?: boolean;
+  solutions?: boolean;
+  variations?: boolean;
+};
+
+export function practiceExpiry(group: AssignmentGroup) {
+  return group.allowLateWork ? group.closes : group.due;
+}
 
 export const versions: { id: CreationVersion; label: string; description: string }[] = [
   { id: 'current', label: 'Current flow', description: 'Open a custom task, browse the textbook and configure the test.' },
@@ -87,6 +101,20 @@ export function dueTime(group: AssignmentGroup) {
     : group.due;
 }
 
+const millisecondsPerDay = 86_400_000;
+
+export function extensionDays(due: string, expiry: string) {
+  const days = (Date.parse(expiry.slice(0, 10)) - Date.parse(due.slice(0, 10))) / millisecondsPerDay;
+  return Number.isFinite(days) ? days : '';
+}
+
+export function expiryAfterDays(due: string, days: number, expiry = '') {
+  if (!Number.isSafeInteger(days) || days < 0) return '';
+  const date = new Date(Date.parse(due.slice(0, 10)) + days * millisecondsPerDay);
+  if (!Number.isFinite(date.getTime()) || date.getUTCFullYear() > 9999) return '';
+  return date.toISOString().slice(0, 10) + (expiry || due).slice(10);
+}
+
 export function assignmentError(groups: AssignmentGroup[]) {
   const names = new Set<string>();
   for (const group of groups) {
@@ -99,6 +127,9 @@ export function assignmentError(groups: AssignmentGroup[]) {
       return `Enter a duration from 1 to 180 minutes for ${group.name}.`;
     }
     if (!(Date.parse(group.start) < Date.parse(dueTime(group)))) return `Set a due date after the start for ${group.name}.`;
+    if (group.allowLateWork && group.closes !== undefined && !(Date.parse(group.closes) > Date.parse(group.due))) {
+      return `Set an expiry date after the due date for ${group.name}.`;
+    }
   }
   return '';
 }
@@ -111,8 +142,8 @@ export function displayDate(value: string) {
   return new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
 
-export function makeTest(title: string, setup: TestSetup, item: DashboardClass): DemoTask {
-  const groups = setup.groups.map(group => ({ ...group, name: group.name.trim() }));
+function assignedTask(title: string, assignedGroups: AssignmentGroup[], item: DashboardClass) {
+  const groups = assignedGroups.map(group => ({ ...group, name: group.name.trim() }));
   const starts = groups.map(group => group.start).sort();
   const dues = groups.map(dueTime).sort();
   const due = dues[dues.length - 1];
@@ -120,13 +151,29 @@ export function makeTest(title: string, setup: TestSetup, item: DashboardClass):
   const today = localDateTime(new Date()).slice(0, 10);
   const assignedCount = groups.reduce((count, group) => count + group.students.length, 0);
   return {
-    id: `authored-test-${crypto.randomUUID()}`, title: title.trim(), type: 'Test',
+    title: title.trim(),
     completed: false, participation: 0, result: null, assignedCount,
     assignedTo: assignedCount === item.students.length ? 'Whole class' : `${assignedCount} students`,
     dueIn: (Date.parse(dueDate) - Date.parse(today)) / 86_400_000,
     startDate: starts[0].slice(0, 10), dueDate, expiryDate: dueDate,
     minutes: groups.length === 1 && groups[0].timer !== 'untimed' ? groups[0].duration : undefined,
-    testSetup: { ...setup, groups },
+    groups,
+  };
+}
+
+export function makeTest(title: string, setup: TestSetup, item: DashboardClass): DemoTask {
+  const { groups, ...task } = assignedTask(title, setup.groups, item);
+  return { ...task, id: `authored-test-${crypto.randomUUID()}`, type: 'Test', testSetup: { ...setup, groups } };
+}
+
+export function makePractice(title: string, setup: PracticeSetup, item: DashboardClass): DemoTask {
+  const { groups, ...task } = assignedTask(title, setup.groups, item);
+  const expiries = groups.map(practiceExpiry);
+  const expiryDate = expiries.every((expiry): expiry is string => !!expiry)
+    ? expiries.sort().at(-1)?.slice(0, 10) : undefined;
+  return {
+    ...task, expiryDate, id: `authored-practice-${crypto.randomUUID()}`, type: 'Custom task',
+    practiceSetup: { ...setup, groups },
   };
 }
 

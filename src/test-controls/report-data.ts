@@ -77,6 +77,16 @@ export function scorecardResult(s:Attempt, now:number, preview:ScorePreview='Cur
   tier:percent===null?'none':percent===100?'perfect':percent>=80?'good':percent>=50?'mid':percent>=25?'low':'poor'};
 }
 
+export function resultAtDueDate(student: Attempt, now: number): number | null {
+ const {dueProgress, dueAccuracy} = student;
+ if (now < Date.parse(student.due) || !dueProgress) return null;
+ const result = scorecardResult({
+  ...student, progress: dueProgress, accuracy: dueAccuracy ?? student.accuracy,
+  markingProgress: undefined, markingPending: false,
+ }, now, 'After due date');
+ return result.answered ? result.percent : null;
+}
+
 // Tests expose a marking snapshot, never the live accuracy of unfinished work.
 export function reportAttempt(s:Attempt,now:number,progressive:boolean):Attempt {
  if(progressive)return withEditedMarkFlags({...s,reportMode:'custom',markingPending:false,markingProgress:undefined});

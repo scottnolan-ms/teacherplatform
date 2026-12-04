@@ -23,7 +23,7 @@ function ClassStudentDetail({classId,studentId}:{classId:string;studentId:string
   <header className="tp-student-page-heading"><Link to={`/classes/${classId}?tab=students`}>← {item.name} students</Link><h1>{student.name}</h1></header>
   <nav className="cw-tabs" aria-label="Student sections">
    <Link to={path} aria-current={!textbook?'page':undefined}>Student details</Link>
-   <Link to={`${path}?tab=textbook`} aria-current={textbook?'page':undefined}>Textbook progress</Link>
+   <Link to={`${path}?tab=textbook`} aria-current={textbook?'page':undefined}>Textbook Mastery</Link>
   </nav>
   {textbook?<TextbookProgress key={studentId} item={item} learners={roster} studentId={studentId}/>:
    <section className="tp-student-page-heading"><h2>Student details</h2><p>{item.name} · Year {item.year}</p></section>}

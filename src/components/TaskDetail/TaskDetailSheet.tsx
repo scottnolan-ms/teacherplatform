@@ -1,6 +1,8 @@
 import {DesignOptions,PrototypeControls} from '../../test-controls/DesignOptions';
 import {ResultsFilterPrototypeOption, ProgressFilterPrototypeOption} from '../../test-controls/ReportFilters';
 import ReadinessExperience from './ReadinessExperience';
+import {readinessSummaryLayouts} from './readiness-view';
+import type {ReadinessSummaryLayout} from './readiness-view';
 import {ReportHeader} from '../../test-controls/ReportHeader';
 import {PrototypeBack} from '../../test-controls/PrototypeNavigation';
 import '../../test-controls/test-controls.css';
@@ -33,7 +35,7 @@ interface TaskDetailSheetProps {
 }
 
 export default function TaskDetailSheet({ taskId, onClose }: TaskDetailSheetProps) {
-  const [summaryLayout,setSummaryLayout] = useState('Simplified');
+  const [summaryLayout,setSummaryLayout] = useState<ReadinessSummaryLayout>('Version 3');
   const [activeTab, setActiveTab] = useState<'students' | 'questions' | 'skills'>('students');
   const [taskDetail, setTaskDetail] = useState<TaskDetailData | null>(null);
   // Multi-select filters - empty array means 'all'
@@ -304,7 +306,7 @@ export default function TaskDetailSheet({ taskId, onClose }: TaskDetailSheetProp
   return (
     <div className={pageReport?'tc-app readiness-report':'sheet-overlay'} onClick={pageReport?undefined:onClose}>
       <div className={pageReport?'tc-main':'sheet'} onClick={e => e.stopPropagation()}>
-        {pageReport?<><PrototypeControls><PrototypeBack to="/prototypes/topic-readiness-check-in"/><DesignOptions><ResultsFilterPrototypeOption/><ProgressFilterPrototypeOption/></DesignOptions><span>Topic Readiness Check-in · {taskDetail.header.classId==='class-a'?'Building prerequisite foundations':'Mixed readiness, stronger foundations'}</span><div className="readiness-layout-control"><span>Summary layout</span><div className="ar-toggle" role="group" aria-label="Summary layout">{['Detailed','Simplified'].map(v=><button key={v} aria-pressed={summaryLayout===v} className={summaryLayout===v?'active':''} onClick={()=>setSummaryLayout(v)}>{v}</button>)}</div></div></PrototypeControls><ReportHeader title={taskDetail.header.title} className={taskDetail.header.className} classPath={`/classes/${taskDetail.header.classId}/tasks`} area={taskDetail.header.areaOfStudy} type="Readiness check-in" typeIcon={<i className="rc-metadata-icon" style={{maskImage:'url(/assets/readiness/task-type.svg)'}}/>} questions={taskDetail.header.questionsCount} skills={taskDetail.header.skillsCount} teacher={taskDetail.header.teacherName} dates={<><i className="rc-metadata-icon" style={{maskImage:'url(/assets/dashboard/date.svg)'}}/>{formatDateRange()}</>} status={<span className={`tc-status ${taskDetail.header.status==='expired'?'closed':'active'}`}><i className="rc-metadata-icon" style={{maskImage:`url(/assets/${taskDetail.header.status==='expired'?'report-controls/closed':'dashboard/active'}.svg)`}}/>{taskDetail.header.status==='expired'?'Closed':'Active'}</span>} actions={<button onClick={onClose}>Back to tasks</button>}/></>:(
+        {pageReport?<><PrototypeControls><PrototypeBack to="/prototypes/topic-readiness-check-in"/><DesignOptions><ResultsFilterPrototypeOption/><ProgressFilterPrototypeOption/></DesignOptions><span>Topic Readiness Check-in · {taskDetail.header.classId==='class-a'?'Building prerequisite foundations':'Mixed readiness, stronger foundations'}</span><div className="readiness-layout-control"><span>Summary layout</span><div className="ar-toggle" role="group" aria-label="Summary layout">{readinessSummaryLayouts.map(v=><button key={v} aria-pressed={summaryLayout===v} className={summaryLayout===v?'active':''} onClick={()=>setSummaryLayout(v)}>{v}</button>)}</div></div></PrototypeControls><ReportHeader title={taskDetail.header.title} className={taskDetail.header.className} classPath={`/classes/${taskDetail.header.classId}/tasks`} area={taskDetail.header.areaOfStudy} type="Readiness check-in" typeIcon={<i className="rc-metadata-icon" style={{maskImage:'url(/assets/readiness/task-type.svg)'}}/>} questions={taskDetail.header.questionsCount} skills={taskDetail.header.skillsCount} teacher={taskDetail.header.teacherName} dates={<><i className="rc-metadata-icon" style={{maskImage:'url(/assets/dashboard/date.svg)'}}/>{formatDateRange()}</>} status={<span className={`tc-status ${taskDetail.header.status==='expired'?'closed':'active'}`}><i className="rc-metadata-icon" style={{maskImage:`url(/assets/${taskDetail.header.status==='expired'?'report-controls/closed':'dashboard/active'}.svg)`}}/>{taskDetail.header.status==='expired'?'Closed':'Active'}</span>} actions={<button onClick={onClose}>Back to tasks</button>}/></>:(
         <div className="sheet-header">
           <div className="sheet-header-content">
             <div className="sheet-title-row">

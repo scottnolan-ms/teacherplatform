@@ -8,5 +8,5 @@ export default function TextbookProgressTab({curriculumData}:{curriculumData:Cur
  const data=loadData();
  const student=data.students.find(s=>s.id===curriculumData.students[0]?.studentId);
  const item=legacyClasses(data).find(c=>c.id===student?.classId);
- return item?<TextbookProgress key={item.id} item={item} learners={curriculumData.students.map(s=>({id:s.studentId,name:s.studentName}))}/>:<p>Select a class with students to view textbook progress.</p>;
+ return item?<TextbookProgress key={item.id} item={item} learners={curriculumData.students.map(s=>({id:s.studentId,name:s.studentName}))}/>:<p>Select a class with students to view Textbook Mastery.</p>;
 }

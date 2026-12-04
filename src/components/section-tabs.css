@@ -134,8 +134,11 @@
   padding: 8px 16px;
 }
 
-.ar-app .tc-main > .tc-insights {
+.ar-app .tc-main > .tc-insights,
+.tc-app.tc-app .tc-main > .tc-progressive-summary {
   margin-bottom: 8px;
+  border: 0;
+  border-radius: 10px;
   background: #ebecec;
 }
 

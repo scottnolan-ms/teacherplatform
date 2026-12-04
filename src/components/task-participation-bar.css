@@ -1,0 +1,115 @@
+.dash-page button.task-participation-bar,
+.dash-backdrop button.task-participation-bar {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 100px;
+  padding: 0;
+  background: transparent;
+}
+
+.task-participation-segments {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  border-radius: 100px;
+  overflow: hidden;
+  font: 600 12px/14px 'Proxima Nova', Arial, sans-serif;
+}
+
+.task-participation-segment {
+  display: flex;
+  align-items: center;
+  flex-basis: 0;
+  min-width: max-content;
+  padding: 1px 3px 1px 1px;
+  border-radius: 2px;
+}
+
+.task-participation-segment img { flex: none; }
+
+:is(.task-participation-segment, .task-participation-key).is-complete {
+  background: var(--dash-complete-fill);
+  color: var(--dash-complete-text);
+}
+:is(.task-participation-segment, .task-participation-key).is-partial {
+  background: var(--dash-due-fill);
+  color: var(--dash-due-text);
+}
+:is(.task-participation-segment, .task-participation-key).is-unattempted {
+  background: var(--dash-outline);
+  color: var(--dash-text);
+}
+
+.task-participation-tooltip {
+  position: fixed;
+  z-index: 1600;
+  width: min(302px, calc(100vw - 16px));
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--dash-text);
+  color: white;
+  font: 12px/16px 'Proxima Nova', Arial, sans-serif;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.task-participation-tooltip strong { font-size: 16px; font-weight: 600; }
+.task-participation-tooltip p { margin: 4px 0 0; }
+.task-participation-key { display: inline-block; border-radius: 4px; padding: 2px 4px; }
+
+.dash-page button.task-participation-chip,
+.dash-backdrop button.task-participation-chip {
+  gap: 2px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--dash-surface);
+  color: var(--dash-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.task-participation-tooltip-compact { width: min(220px, calc(100vw - 16px)); }
+.task-participation-tooltip .task-participation-segment.is-complete {
+  background: var(--score-solid);
+  color: var(--score-dark);
+}
+.task-participation-tooltip .task-participation-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--score-ink);
+  color: var(--score-solid);
+}
+.task-participation-footer {
+  border-top: 1px solid var(--dash-outline);
+  padding-top: 6px;
+  font-size: inherit;
+}
+
+.task-participation-tooltip .anchored-tooltip-arrow {
+  position: absolute;
+  width: 12px;
+  height: 6px;
+  background: url('/assets/dashboard/task-tooltip-pointer.svg') center no-repeat;
+}
+.task-participation-tooltip .anchored-tooltip-arrow[data-placement="below"] { bottom: 100%; transform: translateX(-50%); }
+.task-participation-tooltip .anchored-tooltip-arrow[data-placement="above"] { top: 100%; transform: translateX(-50%) rotate(180deg); }
+.task-participation-tooltip .anchored-tooltip-arrow[data-placement="right"] { right: calc(100% - 3px); transform: translateY(-50%) rotate(-90deg); }
+.task-participation-tooltip .anchored-tooltip-arrow[data-placement="left"] { left: calc(100% - 3px); transform: translateY(-50%) rotate(90deg); }
+
+.task-participation-key-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  mask: center no-repeat;
+}
+.task-participation-key-icon.is-complete { mask-image: url('/assets/dashboard/task-tooltip-complete.svg'); }
+.task-participation-key-icon.is-partial { mask-image: url('/assets/dashboard/task-tooltip-partial.svg'); }
+.task-participation-key-icon.is-unattempted { mask-image: url('/assets/dashboard/task-tooltip-unattempted.svg'); }

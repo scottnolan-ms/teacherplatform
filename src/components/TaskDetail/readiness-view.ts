@@ -1,5 +1,8 @@
 import type {TaskDetailData} from '../../types';
 import {calculateInsights} from '../../data/readiness-report';
+export const readinessSummaryLayouts = ['Detailed', 'Simplified', 'Version 2', 'Version 3'] as const;
+export type ReadinessSummaryLayout = (typeof readinessSummaryLayouts)[number];
+
 export const readinessLabels={ready:'Ready','partially-ready':'Partially','not-ready':'Not ready'};
 export function readinessLevel(student:TaskDetailData['students'][number]) {return student.questionsAnswered>=student.totalQuestions?student.readiness:student.priorReadiness;}
 export function readinessView(data:TaskDetailData,current:boolean,types:string[]) {

@@ -1,6 +1,80 @@
 # Teacher Platform: design system audit and proposal
 
-Version 2, 2026-11-30. This replaces the first draft from earlier the same day. Changes from v1 are listed in section 7.
+Version 3, 2026-11-30.
+
+## 0. Update (v3): AI TEST is the source of truth
+
+You confirmed that **DS2 – Mathspace – AI TEST** (`ARMOADmr8wpetH4j167lbj`) is the iteration you are migrating to. Its colours, typography and other tokens are the latest. Sections 1 to 3 below describe DS2 2025; where AI TEST differs, this section wins.
+
+AI TEST variables (read 2026-11-30, 802 in total):
+
+| Collection | Vars | Modes | vs DS2 |
+| --- | --- | --- | --- |
+| Colours 03 – Reference | 321 | – | same |
+| Colours 02 – System | 263 | Light, Dark | +49 |
+| Shape | 25 | – | same |
+| Typography | 72 | Desktop, Mobile | same |
+| Component shape | 72 | Default, Small, Large, Tiny | same |
+| Math Typography | 13 | Default, Small | same |
+| **Foundations** | 21 | Value | new |
+| **Layout** | 15 | Mobile, Tablet, Desktop, Wide | new |
+
+The 49 new System colours add:
+- `Feedback/{Success,Warning,Error,Info}` with Container and On roles.
+- `System/Focus/Focus Ring`, with Destructive, Warning, Success and Inform variants.
+- `System/Surface/Surface Inverse`, `System/Scrim`.
+- `Text/Text-Dark`, `Text-Subtle`, `Text-Disabled`.
+- `Lvl 1–4` roles on Primary and Neutral.
+
+**Foundations** holds border widths, focus ring width and offset, opacity (disabled, hover, pressed, dragged, muted), and motion durations and easings.
+
+**Layout** holds breakpoints, grid columns, margin and gutter, content max widths, navigation rail and top bar, side panel, and workbook chrome.
+
+Effect styles have grown to 35. Pages have been reorganised into Foundations, Brand and assets, Shared components, Teacher, Student and Utilities.
+
+**Consequence:** the Brand Visualiser export in `_Assets/Colours` is DS2 from 2026-10-20 and is now out of date. The token package must be fed from an AI TEST export.
+
+**Component naming in AI TEST.** Much of section 3 is already fixed:
+- Sets have descriptions.
+- `State` is the single state property name.
+- `Varient` → `Variant`, `Outline Varient` → `Outline Variant`.
+- Chips now cover 20 colours.
+
+Still open:
+
+| Issue | Where |
+| --- | --- |
+| Placeholder value | Button and Button-Split-left: `Emphasis=Low-iconMUST` |
+| Light/Dark as a variant | Button, Button-Display, Button Icon, Button dual, Inline link and Split halves all have `Mode=Light/Dark`. This doubles each set (109 variants), while System variables already carry Light/Dark modes. |
+| `Disabled` in three places | Disabled is still a value of Emphasis, Variant and State on Button |
+| Same value, different names | `Inform` (buttons) vs `Information` (Inline link) vs `Info` (Feedback tokens) |
+| Unclear Chip values | Chip `Emphasis` has a value called `Variant`, and `Variant` mixes tone names with `Purple - Primary`, `Neutral-Invert` and `Blanka` |
+| Code-facing naming | For code, `Variant` reads better as `Tone`, since it holds colour intent. Worth deciding once, for every set. |
+
+The next-steps list in section 5 is unchanged, except that step 2 means "export AI TEST", not DS2.
+
+### Progress
+
+| Step | Status |
+| --- | --- |
+| 1. Repo hygiene | Done on branch `chore/design-system-baseline`: `.gitignore`, `npm test`, completion-status fix. `dist/` is still tracked until the Vercel setup is confirmed. |
+| 2. Export AI TEST variables | Done 2026-11-30. All 802 variables are in `../mathspace-design-system/tokens/figma-variables.json`. A checksum computed inside Figma matches the file (`c6baa266`). |
+| 3. Token package | Done. `../mathspace-design-system` is a local git repo, not pushed. It builds `dist/tokens.css` with light/dark, density, type-scale and layout modes, plus a typed JS map and `docs/TOKENS.md`. It has 7 tests and was checked in the browser through `preview.html`. Not done: font loading, effect and text styles, and wiring into this prototype. |
+| 4. Agent guardrails | Done 2026-11-30 on the same branch. `AGENTS.md` (rules for Codex), `CATALOGUE.md` (existing reusable components, duplicates to stop copying) and `npm run check:colours`, which fails if any file gains a hard-coded colour. Its baseline is `scripts/colour-baseline.json`: 3,282 literals in 54 files, and `--update` can only lower it. Not wired into `npm run build`, so it doesn't affect Vercel. |
+| Wiring tokens in | Not started. Depends on how Vercel builds (see below). |
+| 5. Button pilot | Built in the package on 2026-11-30 (not yet used in this app). `dist/button.css` is generated from the variables bound to all 109 Figma Button variants and checked against Figma side by side in `preview-button.html`. React `Button` with Figma-named props, 8 tests, and a Code Connect template that is not published. Tokens were refreshed first: `--ms-sys-focus-ring-inform` is now `--ms-sys-focus-ring-info`. Waiting on the token wiring to replace buttons on a page. |
+| 6 onwards | Not started. |
+
+**Vercel caveat for step 4.** If Vercel builds teacherplatform from source, a `file:../mathspace-design-system` dependency will fail there, because the sibling folder isn't in this repo. There are three options:
+- (a) Publish the package to its own GitHub repo and depend on it by git URL.
+- (b) Copy `tokens.css` into this repo with a sync script.
+- (c) Keep deploying the committed `dist/`.
+
+(a) is the cleanest long term.
+
+---
+
+Version 2 below (same day), kept for context. Changes from v1 are listed in section 7.
 
 Scope:
 - `teacherplatform`: React 19 + Vite prototype.

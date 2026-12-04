@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 async function load(file){const source=ts.transpileModule(fs.readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;return import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)}
-const {seed,demoRows,NOW,migrateDemoSchedules}=await load('./model.ts');
-const {questions,response,studentResult,questionResult,tierMatches,matchesProgress,resultTiers,scorecardResult,reportAttempt,customDemoRows,customProgress}=await load('./report-data.ts');
+const {seed,demoRows,NOW,migrateDemoSchedules,tickAttempts}=await load('./model.ts');
+const {questions,response,studentResult,questionResult,tierMatches,matchesProgress,resultTiers,scorecardResult,resultAtDueDate,reportAttempt,customDemoRows,customProgress}=await load('./report-data.ts');
 assert.equal(questions.length,15);
 for(const s of seed){const r=studentResult(s);assert.ok(r.earned<=r.available);assert.equal(r.answered,Math.floor(s.progress/100*15));assert.equal(resultTiers.filter(t=>tierMatches(r.percent,t)).length,1);if(!s.progress){assert.equal(r.percent,null);assert.ok(questions.every(q=>response(s,q).outcome==='Not started'))}}
 for(const q of questions){const r=questionResult(seed,q);assert.equal(Object.values(r.counts).reduce((a,b)=>a+b,0),seed.length);assert.equal(r.participation,seed.length-r.counts['Not started']);assert.equal(questionResult([],q).percent,null)}
@@ -33,6 +33,16 @@ assert.equal(scorecardResult({...partial,progress:0},due-1).percent,null);
 assert.equal(scorecardResult({...partial,progress:0},due).percent,0);
 assert.equal(partial.status,'Paused');
 console.log('Scorecard date boundary, denominators, completion and previews passed.');
+
+const practice = {...partial, reportMode:'custom', accuracy:4};
+assert.equal(resultAtDueDate(practice,due-1),null);
+const [snapshot] = tickAttempts([practice],due);
+const saved = resultAtDueDate(snapshot,due);
+assert.equal(saved,scorecardResult(practice,due).percent);
+const [improved] = tickAttempts([{...snapshot,progress:100,accuracy:10}],due+1000);
+assert.equal(resultAtDueDate(improved,due+1000),saved);
+assert.ok(scorecardResult(improved,due+1000).percent>saved);
+assert.equal(resultAtDueDate({...snapshot,dueProgress:0},due),null);
 
 const expiredResults=demoRows('After expiry').map(s=>scorecardResult(s,NOW));
 assert.ok(expiredResults.some(r=>r.percent===100));
