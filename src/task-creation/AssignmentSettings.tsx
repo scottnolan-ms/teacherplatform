@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from '../dashboard/Dashboard';
-import { calculatorLabels, displayDate, dueTime } from './model';
+import { calculatorLabels, displayDate, dueTime, expiryAfterDays, extensionDays } from './model';
 import type { AssignmentGroup, CalculatorMode } from './model';
 
-export function Switch({ label, description, checked, onChange }: {
+export function Switch({ label, description, checked, onChange, icon, controls }: {
   label: string; description?: string; checked: boolean; onChange: (checked: boolean) => void;
+  icon?: ReactNode; controls?: string;
 }) {
   return <label className="tc-create-switch">
+    {icon}
     <span><strong>{label}</strong>{description && <small>{description}</small>}</span>
-    <input type="checkbox" role="switch" checked={checked} onChange={event => onChange(event.target.checked)}/>
+    <input type="checkbox" role="switch" aria-controls={controls} checked={checked} onChange={event => onChange(event.target.checked)}/>
   </label>;
 }
 
@@ -35,12 +37,13 @@ export function CalculatorControl({ value, selected, onChange, children }: {
   </div>;
 }
 
-export default function AssignmentSettings({ group, groups, className, roster, perQuestion, onChange, onRemove, onAssignStudent, onSelectAll }: {
+export default function AssignmentSettings({ group, groups, className, roster, perQuestion, learningTask, onChange, onRemove, onAssignStudent, onSelectAll }: {
   group: AssignmentGroup;
   groups: AssignmentGroup[];
   className: string;
   roster: string[];
   perQuestion: boolean;
+  learningTask: boolean;
   onChange: (patch: Partial<AssignmentGroup>) => void;
   onRemove?: () => void;
   onAssignStudent: (student: string) => void;
@@ -51,6 +54,16 @@ export default function AssignmentSettings({ group, groups, className, roster, p
   const timed = group.timer !== 'untimed';
   const [savedTimer, setSavedTimer] = useState<Exclude<AssignmentGroup['timer'], 'untimed'>>('when-student-begins');
   const movable = moving && groups.find(other => other.id !== group.id && other.students.includes(moving));
+  const extensionOptionsId = useId();
+  const expiryInputId = `${extensionOptionsId}-expiry`;
+  const [expiryFormat, setExpiryFormat] = useState<'days' | 'date'>('days');
+  const hasExpiry = !!group.allowLateWork && group.closes !== undefined;
+  const setExpiry = (enabled: boolean) => onChange({
+    allowLateWork: true,
+    closes: enabled ? expiryAfterDays(group.due, 7) : undefined,
+  });
+  const closes = group.closes ?? '';
+  const days = extensionDays(group.due, closes);
   const available = roster.filter(student => !groups.some(other => other.id !== group.id && other.students.includes(student)));
   return <details className={groups.length > 1 ? 'tc-create-group' : 'tc-create-single-group'} open>
     {groups.length > 1 ? <summary><strong>{group.name || 'Task group'}</strong><span className="tc-create-chip"><Icon name="students"/>{group.students.length} assigned</span></summary> : <summary className="tc-create-sr">Assignment settings</summary>}
@@ -76,6 +89,40 @@ export default function AssignmentSettings({ group, groups, className, roster, p
       <h3>When would you like to set the task?</h3>
       <label>Start date &amp; time<input required type="datetime-local" value={group.start} onChange={event => onChange({ start: event.target.value })}/></label>
       <label>Due date &amp; time<input required type="datetime-local" value={dueTime(group)} disabled={scheduled} onChange={event => onChange({ due: event.target.value })}/></label>
+      {learningTask ? <div className="tc-create-extension-toggle">
+        <Switch label="Allow work after the due date" checked={!!group.allowLateWork} controls={extensionOptionsId}
+          icon={<img src="/assets/task-creation/late-work.svg" width="24" height="24" alt=""/>}
+          onChange={allowLateWork => onChange({ allowLateWork, closes: undefined })}/>
+        <div id={extensionOptionsId} className="tc-create-extension-reveal" data-open={!!group.allowLateWork} inert={!group.allowLateWork}>
+          <div>
+            <fieldset className="tc-create-choices tc-create-extension-options" aria-label="Task expiry">
+              <Choice name={`late-work-${group.id}`} label="No expiry date"
+                checked={!!group.allowLateWork && !hasExpiry} onChange={() => setExpiry(false)}/>
+              <Choice name={`late-work-${group.id}`} label="Set expiry date" checked={hasExpiry} onChange={() => setExpiry(true)}/>
+              {hasExpiry ? <>
+                <div className="tc-create-expiry-fields">
+                  <div className="tc-create-expiry-heading">
+                    <label htmlFor={expiryInputId}>{expiryFormat === 'days' ? 'Days after due date' : 'Expiry date & time'}</label>
+                    <div className="tc-create-segment" role="group" aria-label="Set expiry by">
+                      <button type="button" aria-pressed={expiryFormat === 'days'} onClick={() => setExpiryFormat('days')}>Days</button>
+                      <button type="button" aria-pressed={expiryFormat === 'date'} onClick={() => setExpiryFormat('date')}>Date</button>
+                    </div>
+                  </div>
+                  {expiryFormat === 'days'
+                    ? <input id={expiryInputId} type="number" min="0" step="1" value={days}
+                      onChange={event => onChange({ closes: expiryAfterDays(group.due, event.target.valueAsNumber, closes) })}/>
+                    : <input id={expiryInputId} required type="datetime-local" min={group.due} value={closes}
+                      onChange={event => onChange({ closes: event.target.value })}/>}
+                </div>
+                {closes && days !== '' && days >= 0 && Date.parse(closes) > Date.parse(group.due) && <small className="tc-create-expiry-note">
+                  {expiryFormat === 'days' ? `Work closes ${displayDate(closes)}`
+                    : days === 0 ? 'Closes later on the due date' : `${days} ${days === 1 ? 'day' : 'days'} after the due date`}
+                </small>}
+              </> : <small className="tc-create-expiry-note">Students can keep working. The report saves their result at the due date.</small>}
+            </fieldset>
+          </div>
+        </div>
+      </div> : <>
       <h3>Are there any time parameters?</h3>
       <Switch label="Set a time limit" description="Students see a countdown while completing the task." checked={timed} onChange={enabled => {
         if (!enabled && group.timer !== 'untimed') setSavedTimer(group.timer);
@@ -89,6 +136,7 @@ export default function AssignmentSettings({ group, groups, className, roster, p
           <Choice name={group.id} label="At scheduled start time" description="The countdown starts at the scheduled time for everyone in this group." checked={scheduled} onChange={() => onChange({ timer: 'scheduled' })}/>
         </fieldset>
         {scheduled && <p className="tc-create-info">The due date is set by the start time and test duration.</p>}
+      </>}
       </>}
       {perQuestion && groups.length > 1 && <CalculatorControl value={group.calculator} selected onChange={calculator => onChange({ calculator })}/>}
       {onRemove && <button className="tc-create-danger" type="button" onClick={onRemove}>Remove {group.name}</button>}

@@ -120,7 +120,7 @@ export function QuestionPicker({ future, textbook, selected, count, onAdd, onRem
               </div>}/>;
           })}
           {!results.length && <p className="tc-create-muted">{onlySelected ? 'Choose questions from the question bank.' : 'No sample questions match this selection.'}</p>}
-        </> : <div className="tc-create-picker-empty"><img src="/assets/dashboard/book.svg" alt=""/><h2>Choose a textbook subtopic</h2><p>Open Equations to find questions for this test.</p></div>}
+        </> : <div className="tc-create-picker-empty"><img src="/assets/dashboard/book.svg" alt=""/><h2>Choose a textbook subtopic</h2><p>Open Equations to find questions for your task.</p></div>}
         {resultMode && <span className="tc-create-sr" role="status">{results.length} matching questions</span>}
       </section>
     </div>

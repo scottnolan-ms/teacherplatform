@@ -142,6 +142,7 @@
 .rp-v02 .rp-unfinished {background:#003080}
 .rp-v02.is-closed {color:#00532c}
 .rp-v02.is-closed .rp-unfinished,.rp-v02.not-attempted .rp-unfinished {background:#b92435}
+.rp-progress.is-extension-only .rp-progress-label {color:var(--report-late-ink)}
 .rp-v02.not-attempted {color:#b92435}
 .rp-v02.is-zero:not(.not-attempted) {color:#19191f}
 .rp-v02.is-zero:not(.not-attempted) .rp-unfinished {background:#19191f}

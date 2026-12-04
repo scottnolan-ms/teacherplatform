@@ -44,6 +44,7 @@ export default function StudentsTab({ students, taskGroups, selectedStudentIds, 
   const getStudentGroup = (id: string) => taskGroups?.find(g => g.studentIds.includes(id));
   const [localSelectedStudents, setLocalSelectedStudents] = useState<string[]>([]);
  const [studentSort,setStudentSort]=useState('');
+  const [showMarks, setShowMarks] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   // Use controlled selection if provided, otherwise use local state
@@ -89,6 +90,7 @@ export default function StudentsTab({ students, taskGroups, selectedStudentIds, 
 
   return (
     <div className="students-tab">
+      <label><input type="checkbox" checked={showMarks} onChange={event => setShowMarks(event.target.checked)}/> Show marks</label>
       <table className="task-students-table">
         <thead>
           <tr>
@@ -104,7 +106,7 @@ export default function StudentsTab({ students, taskGroups, selectedStudentIds, 
             <th>Progress</th>
             {showConfidenceColumn && <th>Confidence</th>}
             <th>Result</th>
-            <th>Mark</th>
+            {showMarks && <th>Marks</th>}
             <th>Time</th>
             {showActivity && <><th>Flags</th><th>Time away</th></>}
             <th style={{ width: '200px' }}>Actions</th>
@@ -197,7 +199,7 @@ export default function StudentsTab({ students, taskGroups, selectedStudentIds, 
                   <span className="result-not-started">—</span>
                 )}
               </td>
-              <td className="mark-cell">
+              {showMarks && <td className="mark-cell">
                 {student.status === 'completed' ? (
                   student.markPenalty ? (
                     <span>
@@ -224,7 +226,7 @@ export default function StudentsTab({ students, taskGroups, selectedStudentIds, 
                 ) : (
                   <span className="mark-not-started">—</span>
                 )}
-              </td>
+              </td>}
               <td className="time-cell">
                 {student.timeSpentMinutes > 0 ? formatTime(student.timeSpentMinutes) : '-'}
               </td>

@@ -13,7 +13,7 @@ const sections = [
     { title: 'Paper+ · Offline work', path: '/prototypes/paper-plus', description: 'Collect paper work, match pages to students and mark a class batch.' },
     { title: 'Textbook Mastery', path: '/classes/dash-7a?tab=textbook&demo=sequence', description: 'Review teaching order, mastery and proficiency, and build targeted tasks.' },
     { title: 'Test controls', path: '/classes/class-test-controls/tasks/linear-equations-test', description: 'Explore four report layouts and controls for individual students and groups.' },
-    { title: 'Progressive results', path: '/prototypes/progressive-results', description: 'Review Custom and Adaptive results and scorecards across task stages.' },
+    { title: 'Progressive results', path: '/prototypes/progressive-results', description: 'Set up work after the due date and compare due-date and latest results.' },
     { title: 'Topic Readiness Check-in', path: '/prototypes/topic-readiness-check-in', description: 'Explore two classes, readiness evidence and student scorecards.' },
   ] },
   { title: 'Closed', links: [] },
@@ -37,7 +37,7 @@ export default function Prototypes() {
   </div>;
 }
 
-export function ProgressiveResults(){return <div className="prototype-page"><Link to="/prototypes">← Prototypes</Link><h1>Progressive results</h1><p>Explore results before the due date, during the extension window, and after expiry.</p><div className="prototype-list"><Link className="prototype-card" to="/classes/class-progressive-results/tasks/linear-equations-custom"><div><h2>Custom task</h2><p>Live results, student scorecards, question responses and marks.</p></div><span>Open prototype →</span></Link><Link className="prototype-card" to="/classes/class-progressive-results/tasks/linear-equations-adaptive"><div><h2>Adaptive task</h2><p>Progress, mastery, skills and student scorecards across all three stages.</p></div><span>Open prototype →</span></Link></div></div>}
+export function ProgressiveResults(){return <div className="prototype-page"><Link to="/prototypes">← Prototypes</Link><h1>Progressive results</h1><p>Explore results before the due date, during the extension window, and after expiry.</p><div className="prototype-list"><Link className="prototype-card" to="/dashboard?createPractice=true"><div><h2>Create a Custom task</h2><p>Set the due date and decide whether students can work after it.</p></div><span>Start walkthrough →</span></Link><Link className="prototype-card" to="/classes/class-progressive-results/tasks/linear-equations-custom"><div><h2>Custom task</h2><p>Compare the marks at the due date with the latest results.</p></div><span>Open prototype →</span></Link><Link className="prototype-card" to="/classes/class-progressive-results/tasks/linear-equations-adaptive"><div><h2>Adaptive task</h2><p>Compare mastery at the due date with the latest mastery.</p></div><span>Open prototype →</span></Link></div></div>}
 
 export function DashboardPrototypes() {
   return <div className="prototype-page">

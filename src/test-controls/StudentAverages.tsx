@@ -1,5 +1,5 @@
 import type { Attempt } from './model';
-import { customProgress, isTestExtension, questionsFor, response, scorecardResult } from './report-data';
+import { customProgress, resultAtDueDate, isTestExtension, questionsFor, response, scorecardResult } from './report-data';
 import { DisplayRow } from './TableDisplay';
 import { ResultChip } from './ReportViews';
 
@@ -17,6 +17,10 @@ export function StudentAverages({ students, columns, now, progressive }: {
   const marked = students.filter(student => !student.markingPending);
   const progress = mean(students.map(student => progressive?customProgress(student,now).percent:student.progress));
   const result = mean(results.map(result => result.percent!));
+  const dueResult = mean(students.flatMap(student => {
+    const result = resultAtDueDate(student, now);
+    return result === null ? [] : [result];
+  }));
   const time = mean(students.map(student => student.timeSpent ?? (student.progress ? 12 + student.id % 9 : 0)));
   const outcomes = [
     { label: 'Correct', icon: 'a8598', tone: 'correct', matches: ['Correct'] },
@@ -28,7 +32,8 @@ export function StudentAverages({ students, columns, now, progressive }: {
     <td><AveragesLabel /></td>
     {columns.map(column => <td key={column}>
       {column === 'progress' && progress !== null && `${Math.round(progress)}%`}
-      {column === 'results' && result !== null && <ResultChip percent={Math.round(result)} provisional={progressive && results.some(r => r.stage !== 'Closed') || students.some(s=>isTestExtension(s,now))} ongoing={progressive && results.every(r => r.stage === 'Before due date')} />}
+      {column === 'dueResults' && <ResultChip percent={dueResult === null ? null : Math.round(dueResult)} />}
+      {(column === 'results' || column === 'latestResults') && result !== null && <ResultChip percent={Math.round(result)} provisional={progressive && results.some(r => r.stage !== 'Closed') || students.some(s=>isTestExtension(s,now))} ongoing={progressive && results.every(r => r.stage === 'Before due date')} />}
       {column === 'marks' && results.length > 0 && `${number(mean(results.map(r => r.earned))!)} / ${number(mean(results.map(r => r.available))!)}`}
       {column === 'questions' && marked.length > 0 && <div className="tr-question-breakdown">{outcomes.map(outcome => {
         const average = mean(marked.map(student => questionsFor(student).filter(question => outcome.matches.includes(response(student, question).outcome)).length))!;

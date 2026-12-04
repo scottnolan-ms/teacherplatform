@@ -42,13 +42,15 @@ export default function Dashboard(){
    setCreatingTest(true);
   }else setScreen(next);
  };
+ const practice=params.get('createPractice')==='true';
  const testVersion=versions.find(version=>version.id===params.get('createTest'));
  const testClass=classes.find(item=>item.id==='dash-7a');
  const closeTest=()=>{
   setCreatingTest(false);
-  if(params.has('createTest'))setParams(current=>{
+  if(practice||params.has('createTest'))setParams(current=>{
    const next=new URLSearchParams(current);
    next.delete('createTest');
+   next.delete('createPractice');
    return next;
   },{replace:true});
  };
@@ -179,7 +181,7 @@ export default function Dashboard(){
  })}
  </div></section>
  <aside className="dash-sidebar"><header><span className="dash-school-icon"><Icon name="school"/></span><h2>Mathspace High</h2></header><button className="dash-school-link" onClick={()=>open({kind:'directory'})}><Icon name="directory"/><span>Class directory<small>All classes in the school</small></span><Icon name="chevron"/></button><button className="dash-school-link" onClick={()=>open({kind:'health'})}><Icon name="health"/><span>Class performance<small>Health of all classes in the school</small></span><Icon name="chevron"/></button><div className="dash-guide-heading"><span className="dash-help-icon"><Icon name="help"/></span><h2>Get to know Mathspace</h2><button onClick={()=>open({kind:'guide'})}>Guides <Icon name="chevron"/></button></div>{['Assign work to your students','Find skills gaps and measure growth','Track student activity and progress','Explore the student experience'].map((guide,i)=><button key={guide} className="dash-guide" onClick={()=>open({kind:'guide',guide})}><Icon name={['guide-task','skills','activity','students'][i]}/><span>How to {guide.toLowerCase()}</span><Icon name="chevron"/></button>)}</aside></div>
- {testClass&&(creatingTest||testVersion)&&<TestCreation key={testVersion?.id??'current'} item={testClass}
+ {testClass&&(creatingTest||testVersion||practice)&&<TestCreation key={practice?'practice':testVersion?.id??'current'} item={testClass} practice={practice}
   version={testVersion?.id??'current'} onClose={closeTest}
   onAssign={task=>{update(testClass.id,{tasks:[task,...testClass.tasks],history:true});setAssignedTest(task);}}
   onOther={taskType=>{closeTest();setScreen({kind:'assign',classId:testClass.id,taskType});}}/>}
